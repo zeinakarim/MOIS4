@@ -1,0 +1,1 @@
+{"public": true, "items": [], "notes": "Website package", "id": "pkg_custom", "name": "Custom event", "eventType": "custom", "style": "Any style", "space": "Any space", "maxGuests": 2000, "fromPrice": null, "themeId": null, "c1": "#3a342c", "c2": "#a8793a", "badge": "Any budget", "custom": true}

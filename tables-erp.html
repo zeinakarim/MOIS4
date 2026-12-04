@@ -277,6 +277,79 @@ a.btn{text-decoration:none}.up>div>span:not(.chip){flex:1}.up .chip{flex:none}
 .me>div{flex:1 1 120px}.me .btn{order:3;margin-left:44px}.me small{display:block;word-break:normal;overflow-wrap:normal}
 .livebadge{font-size:11.5px;font-weight:600;border-radius:99px;padding:4px 10px;white-space:nowrap;flex-shrink:0}.livebadge.on{background:var(--sage);color:var(--sagetx)}.livebadge.busy{background:var(--goldbg);color:var(--gold)}.livebadge.warn{background:var(--rose);color:var(--rosetx)}.livebadge.off{background:#efe8dd;color:var(--mute)}.livebadge:empty{display:none}
 @media (max-width:820px){.livebadge{order:4}}
+/* =================== RESPONSIVE: laptop · iPad landscape · iPad portrait · phone =================== */
+html{-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
+/* tablet landscape / small laptop (821–1180px) */
+@media (min-width:821px) and (max-width:1180px){
+ #app{grid-template-columns:208px minmax(0,1fr)}.brand{padding:16px 14px 12px}.nav a{padding:8px 9px;font-size:13px}
+ .top{padding:12px 18px}.top h1{font-size:23px}.search{width:200px}.view{padding:20px 18px 50px}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr 1fr}.grid3>.tb{grid-column:1/-1}
+}
+/* iPad portrait and phones: drawer navigation */
+@media (max-width:820px){
+ .side{overflow:hidden;visibility:hidden;box-shadow:12px 0 30px -12px rgba(0,0,0,.25)}body.nav-open .side{visibility:visible}
+ body.nav-open::after{content:"";position:fixed;inset:0;background:rgba(30,26,20,.38);z-index:85}
+ .top{display:flex;flex-wrap:wrap;gap:8px 10px;padding:10px 14px calc(10px)}.top h1{order:2;flex:1;min-width:0;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .btn.burger{order:1;min-height:40px;min-width:40px}#newBtn{order:3}.search{order:5;flex:1 1 180px;width:auto;height:40px}.livebadge{order:6}#langBtn{order:7}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:12px 14px}.tile b,.tile.kp b{font-size:24px}
+ .panel{padding:16px 16px;border-radius:14px}.panel>h3{font-size:18px}
+ .kanban{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.col{flex:0 0 min(300px,82vw);scroll-snap-align:start}
+ .trk{overflow-x:auto;padding-bottom:4px}.trk .d{width:64px;font-size:10px}
+ input,select,textarea{font-size:16px}
+ .btn{min-height:40px}.btn.sm{min-height:36px}.fchip{padding:8px 13px}
+ .att{gap:8px}.attc{padding:5px 12px 5px 5px}
+}
+/* phones */
+@media (max-width:640px){
+ h1{font-size:28px}h2{font-size:22px}.view>h2{font-size:22px}
+ .tile small{font-size:11.5px}.tile b,.tile.kp b{font-size:21px}.tile>span{font-size:11px}.spark,.minibar{max-width:100%}
+ .toolbar{gap:8px}.toolbar>.grow{flex-basis:100%;order:-1}
+ /* tables become cards: each row a card, each cell "label · value" */
+ table.rt{border:0}table.rt thead{display:none}
+ table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+ table.rt tr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+ table.rt tr.click:active{border-color:var(--gold)}
+ table.rt td{border:0;padding:5px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;min-height:28px}
+ table.rt td::before{content:attr(data-l);flex:none;max-width:46%;text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+ table.rt td:first-child{display:block;text-align:left;font-size:14.5px;padding-top:2px;border-bottom:1px dashed var(--line);padding-bottom:7px;margin-bottom:3px}
+ table.rt td:first-child::before,table.rt td:not([data-l])::before,table.rt td[data-l=""]::before{display:none}
+ table.rt td:empty{display:none}table.rt td.r{justify-content:flex-end}
+ table.rt td input,table.rt td select{max-width:62%}table.rt td input[type=checkbox]{max-width:none}
+ .tscroll{overflow:visible}.panel .wrap{border:0}
+ /* dialogs slide up as a bottom sheet */
+ .ov{padding:0;align-items:end}.modal,.modal.wide{width:100%;max-height:92vh;border-radius:18px 18px 0 0}.modal .mb{padding:16px}.modal .mf{flex-wrap:wrap}.modal .mf .btn{flex:1 1 auto}
+ .hbr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l v" "t t";row-gap:4px}.hbr .hl{grid-area:l}.hbr .hv{grid-area:v}.hbr .ht{grid-area:t}
+ .fnr{grid-template-columns:96px minmax(0,1fr) auto}
+ .dn{flex-direction:column;align-items:stretch}.dn svg{align-self:center}
+ .tl{grid-template-columns:repeat(var(--days,7),minmax(64px,1fr))!important;scroll-snap-type:x mandatory}.tld{scroll-snap-align:start;min-height:84px}
+ .kv{grid-template-columns:1fr;gap:2px 0}.kv>div:nth-child(odd){font-size:11.5px;margin-top:8px}
+ .stepper{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.stepper span{flex:none}
+ .dcard{padding:14px}.dcard .hd{flex-wrap:wrap}
+ .masonry{columns:2 140px}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lcard div.t{padding:8px 10px}
+ .chain{padding-bottom:6px}.step{flex-basis:150px}
+ #toast{bottom:calc(16px + env(safe-area-inset-bottom));border-radius:14px;white-space:normal}
+ .login{padding:14px}.login .box{padding:22px}
+ /* customer website */
+ .cps .st:not(.cur){font-size:0;gap:0}.cps .st:not(.cur) i{font-size:12px}.cps{gap:6px}
+ .cph .cpn{display:none}.cpb b{font-size:22px}.cphero p.mute{font-size:15px}
+ .cpcard{padding:18px;border-radius:16px}.cps2{padding:18px 16px}.cps2 h3{font-size:20px}
+ .cp2>aside .row2,.cpcard .row2{grid-template-columns:1fr 1fr}.btn.big{min-height:48px;padding:0 16px;font-size:14px}
+ .hero{padding:22px}.hero h2{font-size:26px}.hrow{gap:12px}.dbx.w{width:60px;height:62px}.dbx.w b{font-size:26px}
+ .bst small{font-size:10.5px}.bst b{font-size:12.5px}.bst i{width:38px;height:38px}
+ .cpmain h1,.cpcard.big h1{font-size:32px!important}.pkgs{grid-template-columns:1fr}
+}
+@media (max-width:380px){.tiles{grid-template-columns:1fr 1fr}.top h1{font-size:19px}}
+@media (hover:none){.hbr.click:hover .hl{color:inherit}.card:hover,.lcard:hover{border-color:var(--line)}}
+.livebadge i{font-style:normal}.livebadge.off i{display:none}
+@media (max-width:820px){.top h1{flex:1 1 0;min-width:96px}.livebadge{order:3}#langBtn{order:4}#newBtn{order:5}.search{order:9;flex:1 1 100%}}
+@media (max-width:640px){.livebadge span{display:none}.livebadge.off span{display:inline}.livebadge{padding:4px 8px}#langBtn{padding:0 10px}}
+.rng{gap:6px}.rl{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;margin:0}.rl span{font-size:12px;font-weight:600;color:var(--mute)}
+.bnum{gap:10px}.bnum label{display:block}.bnum small{display:block;font-size:11.5px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.pill.sm{padding:4px 11px;font-size:12px}.pkc.custom{border-color:var(--goldbd)}.pkc.custom .pkimg{display:grid;place-items:center}.cbig{font-size:54px;color:#f4ebdd;opacity:.9}
+.bands{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media (max-width:640px){.livebadge.off{display:none}}
+.pkc.custom .pkf{flex-wrap:wrap;row-gap:10px}.pkc.custom .pkf .btn{flex:1 1 100%}
 </style></head>
 <body><div id="root"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -716,12 +789,15 @@ const PUBLIC_PACKAGES = [
   { id: 'pkg_sf', name: 'Sunday Family Table', eventType: 'family_dinner', style: 'Rustic', space: 'Garden', maxGuests: 30, fromPrice: 10500, themeId: 't2', c1: '#ebe2d3', c2: '#8f7556' },
   { id: 'pkg_cn', name: 'Cloud Nine Shower', eventType: 'baby_shower', style: 'Boho', space: 'Living room', maxGuests: 35, fromPrice: 13000, themeId: 't4', c1: '#eceff6', c2: '#8f9bb8' },
   { id: 'pkg_cg', name: 'Cap & Gown Garden Party', eventType: 'graduation', style: 'Classic gold', space: 'Garden', maxGuests: 80, fromPrice: 22000, themeId: 't3', c1: '#e6e9ea', c2: '#5f7782' },
-  { id: 'pkg_rb', name: 'Royal Balcony Engagement', eventType: 'engagement', style: 'Royal', space: 'Balcony', maxGuests: 25, fromPrice: 16500, themeId: 't1', c1: '#efe2c9', c2: '#8a6a36' }
+  { id: 'pkg_rb', name: 'Royal Balcony Engagement', eventType: 'engagement', style: 'Royal', space: 'Balcony', maxGuests: 25, fromPrice: 16500, themeId: 't1', c1: '#efe2c9', c2: '#8a6a36' },
+  { id: 'pkg_custom', name: 'Custom event', eventType: 'custom', style: 'Any style', space: 'Any space', maxGuests: 2000, fromPrice: null, themeId: null, c1: '#3a342c', c2: '#a8793a', badge: 'Any budget', custom: true }
 ].map(p => Object.assign({ public: true, items: [], notes: 'Website package' }, p));
-const PORTAL_TYPES = [['engagement', 'Engagement'], ['birthday', 'Birthday'], ['anniversary', 'Anniversary'], ['family_dinner', 'Family dinner'], ['baby_shower', 'Baby shower'], ['graduation', 'Graduation']];
+const PORTAL_TYPES = [['wedding', 'Wedding'], ['engagement', 'Engagement'], ['birthday', 'Birthday'], ['anniversary', 'Anniversary'], ['family_dinner', 'Family dinner'], ['baby_shower', 'Baby shower'], ['graduation', 'Graduation'], ['corporate', 'Corporate']];
 const PORTAL_STYLES = ['Garden', 'Classic gold', 'Boho', 'Modern minimal', 'Rustic', 'Royal'];
 const PORTAL_SPACES = ['Garden', 'Rooftop', 'Living room', 'Balcony'];
-const BUDGET_BANDS = [{ id: 'u10', label: 'Under 10k', max: 10000 }, { id: '10-20', label: '10k – 20k', max: 20000 }, { id: '20-35', label: '20k – 35k', max: 35000 }, { id: 'o35', label: 'Over 35k', max: 50000 }];
+const BUDGET_BANDS = [{ id: 'u10', label: 'Under 10k', max: 10000 }, { id: '10-20', label: '10k – 20k', max: 20000 }, { id: '20-35', label: '20k – 35k', max: 35000 }, { id: 'o35', label: 'Over 35k', max: 50000 }, { id: 'custom', label: 'Custom amount', max: null }];
+function budgetText(b, p) { if (!b) return '—'; if (b.budgetBand === 'custom') return money(b.budgetAmount || (p && p.budget)); const x = BUDGET_BANDS.find(z => z.id === b.budgetBand); return x ? 'EGP ' + x.label : '—'; }
+function fromText(pk) { return pk && pk.fromPrice ? money(pk.fromPrice) : 'Custom quote'; }
 
 function extendSeed(db) {
   const R = mulberry(4817); const rnd = (a, b) => a + R() * (b - a); const ri = (a, b) => Math.round(rnd(a, b)); const pick = a => a[Math.floor(R() * a.length)];
@@ -920,6 +996,7 @@ function router() {
   try { html = VIEWS[r] ? VIEWS[r](param) : ''; } catch (e) { console.error(e); html = `<div class="empty"><b>Something went wrong</b>${h(e.message)}</div>`; }
   view.innerHTML = html;
   if (VIEWS[r + '_after']) VIEWS[r + '_after'](param);
+  labelTables(view);
   const tb = $('.tb .msgs'); if (tb) tb.scrollTop = tb.scrollHeight;
 }
 
@@ -979,7 +1056,7 @@ function modal(o) {
   document.addEventListener('keydown', esc);
   ov.querySelector('[data-x]').onclick = close; ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
   (o.buttons || []).forEach((b, i) => { ov.querySelector(`[data-mb="${i}"]`).onclick = () => { if (!b.onClick) { close(); return; } const r = b.onClick(close); if (r === false) return; }; });
-  MODAL_CLOSE = close; if (o.onOpen) o.onOpen(ov);
+  MODAL_CLOSE = close; labelTables(ov); if (o.onOpen) o.onOpen(ov);
   const first = ov.querySelector('.mb input, .mb select, .mb textarea'); if (first) setTimeout(() => first.focus(), 30);
   return close;
 }
@@ -1066,6 +1143,13 @@ ACT.new = () => {
 ACT.row = d => go(d.href);
 
 function demoPw(u) { const x = DEMO_USERS.find(d => d.username === u); return x ? x.password : ''; }
+
+function labelTables(root) {
+  $$('table', root).forEach(tb => { const hs = $$('thead th', tb).map(th => th.textContent.trim());
+    if (!hs.length) return; tb.classList.add('rt');
+    $$('tbody tr', tb).forEach(tr => Array.from(tr.children).forEach((td, i) => { if (!td.hasAttribute('data-l')) td.setAttribute('data-l', hs[i] || ''); })); });
+}
+document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.side') && !e.target.closest('[data-act="burger"]')) document.body.classList.remove('nav-open'); }, true);
 
 /* ===================== shared domain actions ===================== */
 function notify(rolesTo, text, pid) { DB.notifications.push({ id: uid('n'), to: rolesTo, text, projectId: pid || null, at: Date.now(), readBy: [] }); }
@@ -2192,7 +2276,7 @@ function timeline(days, filterFn) {
   const ds = []; for (let i = 0; i < days; i++) ds.push(isoAdd(i));
   const evs = DB.projects.filter(p => p.eventDate && ds.includes(p.eventDate) && ['quotation', 'approved', 'won', 'venue_visit', 'requirements', 'lead_approved', 'new_lead'].includes(p.stage) && (!filterFn || filterFn(p)));
   const col = p => p.stage === 'won' ? CC.s3 : p.stage === 'approved' ? CC.s2 : CC.s1;
-  return `${legend([{ label: 'In execution', color: CC.s3 }, { label: 'Approved', color: CC.s2 }, { label: 'Not approved yet', color: CC.s1 }])}<div class="tl" style="grid-template-columns:repeat(${days},minmax(52px,1fr))">${ds.map((d, i) => { const dt = new Date(d + 'T00:00:00'); const list = evs.filter(p => p.eventDate === d);
+  return `${legend([{ label: 'In execution', color: CC.s3 }, { label: 'Approved', color: CC.s2 }, { label: 'Not approved yet', color: CC.s1 }])}<div class="tl" style="--days:${days};grid-template-columns:repeat(${days},minmax(52px,1fr))">${ds.map((d, i) => { const dt = new Date(d + 'T00:00:00'); const list = evs.filter(p => p.eventDate === d);
     return `<div class="tld ${i === 0 ? 'today' : ''} ${[5, 6].includes(dt.getDay()) ? 'we' : ''}"><small>${dt.toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>${dt.getDate()}</b>${list.map(p => `<a href="#/project/${p.id}" class="tle" style="border-left-color:${col(p)}" data-tip="${h(`<b>${h(p.title)}</b><br>${p.guestCount} guests · ${t(Q.stageLabel(p.stage))}${Q.user(p.eventManagerId) ? '<br>EM ' + h(Q.user(p.eventManagerId).name) : ''}`)}">${h(p.title.split(' ').slice(0, 2).join(' '))}</a>`).join('')}</div>`; }).join('')}</div>`;
 }
 function months(n) { const out = []; for (let m = n - 1; m >= 0; m--) { const d = new Date(todayISO() + 'T00:00:00'); d.setDate(1); d.setMonth(d.getMonth() - m); out.push(ymd(d).slice(0, 7)); } return out; }
@@ -2329,6 +2413,7 @@ function vKeeper() {
 /* tooltip */
 (function () {
   let tip = null;
+  document.addEventListener('touchstart', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (!el) { if (tip) tip.style.display = 'none'; return; } const t0 = e.touches[0]; document.dispatchEvent(new MouseEvent('mousemove', { clientX: t0.clientX, clientY: t0.clientY })); el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: t0.clientX, clientY: t0.clientY })); clearTimeout(window.__tipT); window.__tipT = setTimeout(() => { if (tip) tip.style.display = 'none'; }, 2500); }, { passive: true });
   document.addEventListener('mousemove', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (!el) { if (tip) tip.style.display = 'none'; return; }
     if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip); }
     tip.innerHTML = el.getAttribute('data-tip'); tip.style.display = 'block'; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + hh > innerHeight - 8) y = e.clientY - hh - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; });
@@ -2386,13 +2471,14 @@ const CP_AFTER = {};
 
 /* ---------- step 1: discover ---------- */
 function pkgMatches(p, f, q) {
+  if (p.custom) return !q || 'custom event'.includes(q.toLowerCase());
   if (f.types.length && !f.types.includes(p.eventType)) return false; if (f.styles.length && !f.styles.includes(p.style)) return false; if (f.spaces.length && !f.spaces.includes(p.space)) return false;
-  if (p.fromPrice < f.min || p.fromPrice > f.max) return false; if (f.guests && p.maxGuests < +f.guests.split('-')[0]) return false;
+  if (p.fromPrice < (+f.min || 0) || (f.max !== null && f.max !== '' && f.max !== undefined && p.fromPrice > +f.max)) return false; if (f.guests && p.maxGuests < +f.guests.split('-')[0]) return false;
   if (q && !(p.name + ' ' + p.style + ' ' + p.space).toLowerCase().includes(q.toLowerCase())) return false; return true;
 }
 function cpExplore(active) {
   const f = PS.f, pk = DB.packages.filter(p => p.public), sv = saved();
-  const list = pk.filter(p => pkgMatches(p, f, PS.q)).sort((a, b) => PS.sort === 'low' ? a.fromPrice - b.fromPrice : PS.sort === 'high' ? b.fromPrice - a.fromPrice : (b.badge === 'Most booked') - (a.badge === 'Most booked'));
+  const list = pk.filter(p => pkgMatches(p, f, PS.q)).sort((a, b) => a.custom ? 1 : b.custom ? -1 : PS.sort === 'low' ? a.fromPrice - b.fromPrice : PS.sort === 'high' ? b.fromPrice - a.fromPrice : (b.badge === 'Most booked') - (a.badge === 'Most booked'));
   const past = DB.projects.filter(p => p.stage === 'closed').slice(-30);
   const cnt = t_ => DB.projects.filter(p => p.stage === 'closed' && (p.categoryId === t_ || (t_ === 'family_dinner' && p.categoryId === 'private_party'))).length + pk.filter(p => p.eventType === t_).length;
   const chipsActive = [...f.types.map(x => ['types', x, PORTAL_TYPES.find(y => y[0] === x)[1]]), ...f.styles.map(x => ['styles', x, x]), ...f.spaces.map(x => ['spaces', x, x])];
@@ -2401,14 +2487,17 @@ function cpExplore(active) {
     <div class="cpgrid"><aside class="cpfil"><p class="ey2">Event type</p>${PORTAL_TYPES.map(([id, l]) => `<label class="ck"><input type="checkbox" data-f="types" value="${id}" ${f.types.includes(id) ? 'checked' : ''}> ${l}<small>${cnt(id)}</small></label>`).join('')}
       <p class="ey2">Theme</p><div class="pills">${PORTAL_STYLES.map(s => `<button type="button" class="pill ${f.styles.includes(s) ? 'on' : ''}" data-pf="styles" data-v="${h(s)}">${s}</button>`).join('')}</div>
       <p class="ey2">Space at home</p><div class="pills">${PORTAL_SPACES.map(s => `<button type="button" class="pill ${f.spaces.includes(s) ? 'on' : ''}" data-pf="spaces" data-v="${h(s)}">${s}</button>`).join('')}</div>
-      <p class="ey2">Budget (EGP)</p><div class="rng"><input type="range" id="bmin" min="5000" max="40000" step="500" value="${f.min}"><input type="range" id="bmax" min="5000" max="40000" step="500" value="${f.max}"></div><div class="row2"><input type="number" id="bminN" value="${f.min}"><input type="number" id="bmaxN" value="${f.max}"></div>
+      <p class="ey2" style="display:flex;align-items:center;justify-content:space-between">Budget (EGP)<button type="button" class="pill sm ${f.custom ? 'on' : ''}" data-cp="bcustom">${f.custom ? '✓ Custom' : 'Custom budget'}</button></p>
+      ${f.custom ? `<p class="tiny mute" style="margin:-4px 0 8px">Any amount — for big events (e.g. EGP 1,000,000+). Leave Max empty for no limit.</p>` : `<div class="rng"><label class="rl"><span>Min</span><input type="range" id="bmin" min="5000" max="40000" step="500" value="${Math.min(40000, +f.min || 5000)}" aria-label="Minimum budget"></label><label class="rl"><span>Max</span><input type="range" id="bmax" min="5000" max="40000" step="500" value="${Math.min(40000, f.max === null ? 40000 : +f.max)}" aria-label="Maximum budget"></label></div>`}
+      <div class="row2 bnum"><label><small>Min (EGP)</small><input type="number" id="bminN" value="${f.min === null ? '' : f.min}" min="0" step="${f.custom ? 1000 : 500}" placeholder="0"></label><label><small>Max (EGP)</small><input type="number" id="bmaxN" value="${f.max === null ? '' : f.max}" min="0" step="${f.custom ? 1000 : 500}" placeholder="${f.custom ? 'No limit' : '40000'}"></label></div>
+      ${f.custom ? `<div class="pills" style="margin-top:8px">${[[0, 100000, 'Up to 100k'], [100000, 500000, '100k – 500k'], [500000, 1000000, '500k – 1M'], [1000000, 2000000, '1M – 2M'], [2000000, null, '2M+']].map(x => `<button type="button" class="pill sm ${+f.min === x[0] && f.max === x[1] ? 'on' : ''}" data-cp="bquick" data-v="${x[0]}|${x[1] === null ? '' : x[1]}">${x[2]}</button>`).join('')}</div>` : ''}
       <p class="ey2">Guest count</p><select id="gc"><option value="">Any</option>${['1-20', '20-60', '60-120'].map(g => `<option ${f.guests === g ? 'selected' : ''} value="${g}">${g.replace('-', ' – ')} guests</option>`).join('')}</select>
       <div class="row2" style="margin-top:16px"><button class="btn" data-cp="clear">Clear</button><button class="btn b1" data-cp="apply">Apply</button></div></aside>
     <div><div class="cpbar"><div class="seg" style="margin:0"><button class="${PS.tab !== 'past' ? 'on' : ''}" data-cp="tab" data-v="packages">Packages</button><button class="${PS.tab === 'past' ? 'on' : ''}" data-cp="tab" data-v="past">Past events</button></div>
-      ${chipsActive.map(c => `<button class="fc" data-cp="unf" data-k="${c[0]}" data-v="${h(c[1])}">${h(c[2])} ✕</button>`).join('')}<span class="grow"></span><span class="mute">${PS.tab === 'past' ? past.length + ' events' : list.length + ' packages'}</span>
+      ${chipsActive.map(c => `<button class="fc" data-cp="unf" data-k="${c[0]}" data-v="${h(c[1])}">${h(c[2])} ✕</button>`).join('')}<span class="grow"></span><span class="mute">${PS.tab === 'past' ? past.length + ' events' : list.length + (list.length === 1 ? ' package' : ' packages')}</span>
       <select id="cpsort" style="width:auto"><option value="pop">Sort: Most popular</option><option value="low" ${PS.sort === 'low' ? 'selected' : ''}>Price: low to high</option><option value="high" ${PS.sort === 'high' ? 'selected' : ''}>Price: high to low</option></select></div>
     ${PS.tab === 'past' ? `<div class="pkgs">${past.reverse().map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="background:linear-gradient(140deg,${th.c1},${th.c2})"></div><div class="pkb"><span class="tag">${h(th.name)}</span><h3>${h(Q.catLabel(p.categoryId))} for ${p.guestCount}</h3><p class="mute small">${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`
-      : list.length ? `<div class="pkgs">${list.map(p => `<div class="pkc"><div class="pkimg" style="${grad(p)}">${p.badge ? `<span class="badge">${h(p.badge)}</span>` : ''}<button class="heart ${sv.includes(p.id) ? 'on' : ''}" data-cp="heart" data-v="${p.id}" aria-label="Save">${sv.includes(p.id) ? '♥' : '♡'}</button></div>
+      : list.length ? `${list.length === 1 && list[0].custom ? `<div class="cpalert" style="background:var(--goldbg);border-color:var(--goldbd)"><b class="ex" style="background:var(--gold)">i</b><div><b>No ready-made package in this budget.</b><p class="mute">Large or unusual events are designed from scratch — book a custom event and your designer prepares a quotation.</p></div></div>` : ''}<div class="pkgs">${list.map(p => p.custom ? customCard(p) : `<div class="pkc"><div class="pkimg" style="${grad(p)}">${p.badge ? `<span class="badge">${h(p.badge)}</span>` : ''}<button class="heart ${sv.includes(p.id) ? 'on' : ''}" data-cp="heart" data-v="${p.id}" aria-label="Save">${sv.includes(p.id) ? '♥' : '♡'}</button></div>
         <div class="pkb"><span class="tag ${p.style === 'Garden' ? 'g' : ''}">${h(p.style)}</span><h3>${h(p.name)}</h3><p class="mute small">${h(PORTAL_TYPES.find(x => x[0] === p.eventType)[1])} · ${h(p.space)} · Up to ${p.maxGuests} guests</p>
         <div class="pkf"><span><b>${money(p.fromPrice)}</b> <span class="mute small">from</span></span><button class="btn b1" data-cp="pick" data-v="${p.id}">Check dates</button></div></div></div>`).join('')}</div>` : empty('No packages match', 'Try clearing a filter.')}</div></div>`, { wide: true });
 }
@@ -2416,7 +2505,7 @@ CP_AFTER.explore = CP_AFTER.packages = CP_AFTER.past = CP_AFTER[''] = () => {
   const f = PS.f;
   $$('[data-f]').forEach(cb => cb.onchange = () => { const k = cb.dataset.f; f[k] = cb.checked ? f[k].concat(cb.value) : f[k].filter(x => x !== cb.value); psSave(); renderPortal(); });
   const sync = (a, b) => { const lo = Math.min(+$('#bmin').value, +$('#bmax').value), hi = Math.max(+$('#bmin').value, +$('#bmax').value); $('#bminN').value = lo; $('#bmaxN').value = hi; };
-  ['#bmin', '#bmax'].forEach(s => $(s).oninput = sync);
+  ['#bmin', '#bmax'].forEach(s => { if ($(s)) $(s).oninput = sync; });
   $('#gc').onchange = () => { f.guests = $('#gc').value; psSave(); renderPortal(); };
   $('#cpsort').onchange = () => { PS.sort = $('#cpsort').value; psSave(); renderPortal(); };
   $('#cpSearch').onsubmit = e => { e.preventDefault(); PS.q = $('#cpq').value.trim(); psSave(); renderPortal(); };
@@ -2426,8 +2515,10 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-cp],[data-pf]'); if (!b || !$('.cp')) return; e.preventDefault(); psLoad(); const f = PS.f;
   if (b.dataset.pf) { const k = b.dataset.pf, v = b.dataset.v; f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : f[k].concat(v); psSave(); renderPortal(); return; }
   const a = b.dataset.cp, v = b.dataset.v;
-  if (a === 'clear') { PS.f = { types: [], styles: [], spaces: [], min: 5000, max: 40000, guests: '' }; PS.q = ''; psSave(); renderPortal(); }
-  if (a === 'apply') { f.min = Math.min(+$('#bminN').value || 0, +$('#bmaxN').value || 0); f.max = Math.max(+$('#bminN').value || 0, +$('#bmaxN').value || 0); psSave(); renderPortal(); }
+  if (a === 'clear') { PS.f = { types: [], styles: [], spaces: [], min: 5000, max: 40000, guests: '', custom: false }; PS.q = ''; psSave(); renderPortal(); }
+  if (a === 'apply') { const lo = +$('#bminN').value || 0, hiRaw = $('#bmaxN').value.trim(); if (hiRaw === '') { f.min = lo; f.max = null; } else { const hi = +hiRaw || 0; f.min = Math.min(lo, hi); f.max = Math.max(lo, hi); } if (f.max !== null && f.max > 40000) f.custom = true; psSave(); renderPortal(); }
+  if (a === 'bcustom') { f.custom = !f.custom; if (!f.custom) { f.min = 5000; f.max = 40000; } else { f.min = 0; f.max = null; } psSave(); renderPortal(); }
+  if (a === 'bquick') { const [lo, hi] = v.split('|'); f.custom = true; f.min = +lo; f.max = hi === '' ? null : +hi; psSave(); renderPortal(); }
   if (a === 'tab') { PS.tab = v; psSave(); renderPortal(); }
   if (a === 'unf') { f[b.dataset.k] = f[b.dataset.k].filter(x => x !== v); psSave(); renderPortal(); }
   if (a === 'heart') { const s = saved(); LS.set(LS_SAVED, JSON.stringify(s.includes(v) ? s.filter(x => x !== v) : s.concat(v))); renderPortal(); }
@@ -2458,7 +2549,7 @@ function cpDate(pkgId) {
     <div class="cal"><span class="dw">Mon</span><span class="dw">Tue</span><span class="dw">Wed</span><span class="dw">Thu</span><span class="dw">Fri</span><span class="dw">Sat</span><span class="dw">Sun</span>${cells}</div>
     <div class="cplg"><span><i class="free"></i>Free</span><span><i class="booked"></i>Booked, can't be selected</span><span><i class="sug"></i>Suggested alternative</span><span><i class="mine"></i>Your date</span></div>
     <p class="small mute">Dates less than ${DB.config.noticePeriodHours} hours away can't be booked online — <a href="#/c/how">call or WhatsApp us</a> instead.</p></div>
-  <aside>${holdBox()}<div class="cpcard"><p class="ey">Your package</p><div class="pkm"><div class="pkimg sm" style="${grad(p)}"></div><div><h3 class="serif">${h(p.name)}</h3><p class="mute small">${h(p.style)} · up to ${p.maxGuests} guests</p><b>from ${money(p.fromPrice)}</b></div></div>
+  <aside>${holdBox()}<div class="cpcard"><p class="ey">Your package</p><div class="pkm"><div class="pkimg sm" style="${grad(p)}"></div><div><h3 class="serif">${h(p.name)}</h3><p class="mute small">${p.custom ? 'Any style · any size' : `${h(p.style)} · up to ${p.maxGuests} guests`}</p><b>${p.custom ? 'Custom quote' : 'from ' + money(p.fromPrice)}</b></div></div>
     <div class="ln"><span>Selected date</span><b>${PS.date ? dLong(PS.date) : '—'}</b></div><div class="ln"><span>Hold expires</span><b>${PS.heldAt ? new Date(PS.heldAt + 15 * 60e3).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' today' : '—'}</b></div>
     <p class="small" style="margin:14px 0 6px"><b>Preferred time of day</b></p><div class="seg3">${['Afternoon', 'Evening', 'Full day'].map(x => `<button class="${(PS.time || 'Evening') === x ? 'on' : ''}" data-cp="tod" data-v="${x}">${x}</button>`).join('')}</div></div>
     <div class="cpcard small mute">Only dates when our team and decoration stock are free are shown. Your date is held for 15 minutes and released automatically if the booking isn't completed.</div>
@@ -2471,7 +2562,7 @@ CP_CLICK.toDetails = () => { if (!PS.date) return; PS.time = PS.time || 'Evening
 
 /* ---------- step 3: event details ---------- */
 function cpDetails() {
-  const p = pkgOf(PS.pkg); if (!p || !PS.date) return cpDate(PS.pkg); const d = PS.d = PS.d || { type: p.eventType, guests: Math.min(45, p.maxGuests), style: p.id, space: p.space, budget: '', insp: [] };
+  const p = pkgOf(PS.pkg); if (!p || !PS.date) return cpDate(PS.pkg); const d = PS.d = PS.d || { type: p.custom ? 'wedding' : p.eventType, guests: p.custom ? 150 : Math.min(45, p.maxGuests), style: p.id, space: p.space, budget: '', insp: [] };
   return cpShell('packages', `<div class="cp2"><div class="cpcard flush"><div class="cps2"><p class="ey">Step 3 · Tell us about your event</p><h2 class="serif" style="font-size:34px">Event details</h2><p class="mute">Your designer reads this before your first meeting. Fields marked optional can be filled in later. <button class="lnk" data-cp="demoFill">Fill with demo details</button></p></div>
     <form id="cpd" autocomplete="on">
     <div class="cps2"><h3 class="serif"><i class="nb">1</i>Your contact details</h3><div class="row3"><label class="f"><span>Full name</span><input type="text" id="dn" value="${h(d.name || '')}" autocomplete="name"></label><label class="f"><span>Email</span><input type="email" id="de" value="${h(d.email || '')}" autocomplete="email"></label><label class="f"><span>Mobile number</span><input type="text" id="dp" value="${h(d.phone || '')}" autocomplete="tel" placeholder="+20 1…"></label></div></div>
@@ -2482,15 +2573,16 @@ function cpDetails() {
       <div class="row2"><label class="f"><span>Where at home will it be?</span><select id="dsp">${PORTAL_SPACES.map(s => `<option ${d.space === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label><label class="f"><span>Access notes <em>(optional)</em></span><input type="text" id="dac" value="${h(d.access || '')}" placeholder="Parking, gates, lifts…"></label></div></div>
     <div class="cps2"><h3 class="serif"><i class="nb">4</i>Inspiration photos <em class="mute small">(optional)</em></h3><button type="button" class="drop" data-cp="insp"><i>⤒</i><span><b>Drag photos here or <u>browse</u></b><small>JPG or PNG, up to 10 photos</small></span></button>
       <div class="insp">${(d.insp || []).map((s, i) => `<div class="ph"><img src="${s}" alt="Inspiration ${i + 1}"><button type="button" data-cp="inspDel" data-v="${i}" aria-label="Remove">×</button></div>`).join('')}${(d.insp || []).length < 10 ? '<button type="button" class="add" data-cp="insp">+ Add</button>' : ''}</div></div>
-    <div class="cps2"><h3 class="serif"><i class="nb">5</i>Rough budget</h3><div class="bands">${BUDGET_BANDS.map(b => `<button type="button" class="band ${d.budget === b.id ? 'on' : ''}" data-cp="band" data-v="${b.id}"><b>${b.label}</b><small>EGP</small></button>`).join('')}</div>
+    <div class="cps2"><h3 class="serif"><i class="nb">5</i>Rough budget</h3><div class="bands">${BUDGET_BANDS.map(b => `<button type="button" class="band ${d.budget === b.id ? 'on' : ''}" data-cp="band" data-v="${b.id}"><b>${b.id === 'custom' ? '✎ ' : ''}${b.label}</b><small>${b.id === 'custom' ? 'Any amount, e.g. 1M+' : 'EGP'}</small></button>`).join('')}</div>
+      ${d.budget === 'custom' ? `<label class="f"><span>Your budget (EGP)</span><input type="number" id="dbud" min="1000" step="1000" value="${h(d.budgetAmount || '')}" placeholder="e.g. 1500000"><em class="tiny" id="dbudT">${d.budgetAmount ? money(d.budgetAmount) : ''}</em></label>` : ''}
       <label class="f"><span>Anything else we should know? <em>(optional)</em></span><textarea id="dx">${h(d.extra || '')}</textarea></label></div></form></div>
   <aside>${holdBox(true)}<div class="cpcard"><p class="ey">Booking summary</p><div class="pkimg wide" style="${grad(p)}"></div><h3 class="serif" style="font-size:24px;margin:12px 0">${h(p.name)}</h3>
-    <div class="ln"><span>Date</span><b>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()}</b></div><div class="ln"><span>Time</span><b>${h(PS.time)}</b></div><div class="ln"><span>Guests</span><b id="sumG">${d.guests}</b></div><div class="ln"><span>Home</span><b>${h(d.address ? d.address + (d.area ? ', ' + d.area.split(',')[0] : '') : '—')}</b></div><div class="ln"><span>Package from</span><b>${money(p.fromPrice)}</b></div>
+    <div class="ln"><span>Date</span><b>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()}</b></div><div class="ln"><span>Time</span><b>${h(PS.time)}</b></div><div class="ln"><span>Guests</span><b id="sumG">${d.guests}</b></div><div class="ln"><span>Home</span><b>${h(d.address ? d.address + (d.area ? ', ' + d.area.split(',')[0] : '') : '—')}</b></div><div class="ln"><span>${p.custom ? 'Price' : 'Package from'}</span><b>${fromText(p)}</b></div>
     <p class="tiny mute">Final price is confirmed by your designer after the site visit.</p></div><div class="err" id="derr"></div>
     <div class="row2"><a class="btn big" href="#/c/date/${p.id}">Back</a><button class="btn b1 big" data-cp="toMeet">Book designer meeting →</button></div></aside></div>`, { step: 3, wide: true });
 }
-function readDetails() { const d = PS.d; Object.assign(d, { name: val('dn'), email: val('de'), phone: val('dp'), type: val('dt'), guests: +val('dg') || 1, style: val('ds'), palette: val('dpal'), address: val('da'), area: val('dar'), space: val('dsp'), access: val('dac'), extra: val('dx') }); psSave(); }
-CP_AFTER.details = () => { const f = $('#cpd'); if (f) f.addEventListener('input', () => { readDetails(); const s = $('#sumG'); if (s) s.textContent = PS.d.guests; }); };
+function readDetails() { const d = PS.d; if ($('#dbud')) d.budgetAmount = +$('#dbud').value || null; Object.assign(d, { name: val('dn'), email: val('de'), phone: val('dp'), type: val('dt'), guests: +val('dg') || 1, style: val('ds'), palette: val('dpal'), address: val('da'), area: val('dar'), space: val('dsp'), access: val('dac'), extra: val('dx') }); psSave(); }
+CP_AFTER.details = () => { const f = $('#cpd'); if (f) f.addEventListener('input', () => { readDetails(); const s = $('#sumG'); if (s) s.textContent = PS.d.guests; const bt = $('#dbudT'); if (bt) bt.textContent = PS.d.budgetAmount ? money(PS.d.budgetAmount) : ''; }); };
 CP_CLICK.gst = (b, v) => { readDetails(); PS.d.guests = Math.max(1, PS.d.guests + +v); psSave(); renderPortal(); };
 CP_CLICK.band = (b, v) => { readDetails(); PS.d.budget = v; psSave(); renderPortal(); };
 CP_CLICK.insp = () => { readDetails(); pickImages(true, 900, s => { PS.d.insp = (PS.d.insp || []).concat(s).slice(0, 10); try { psSave(); } catch (e) { PS.d.insp.pop(); toast('That photo is too large to keep in this browser.'); } renderPortal(); }); };
@@ -2498,7 +2590,7 @@ CP_CLICK.inspDel = (b, v) => { readDetails(); PS.d.insp.splice(+v, 1); psSave();
 CP_CLICK.demoFill = () => { Object.assign(PS.d, { name: 'Salma Abdelrahman', email: 'salma.a@email.com', phone: '+20 100 555 2841', type: 'engagement', guests: 45, palette: 'Sage, ivory and soft gold', address: 'Villa 12, Road 9', area: 'Maadi, Cairo', space: 'Garden', access: 'Street parking, side gate for setup', budget: '20-35', extra: 'We’d love lots of greenery, warm string lights and a long family-style table…' }); psSave(); renderPortal(); };
 CP_CLICK.toMeet = () => { readDetails(); const d = PS.d; const e = m => { $('#derr').textContent = m; };
   if (!d.name || d.name.length < 3) return e('Please add your full name.'); if (!/^\S+@\S+\.\S+$/.test(d.email)) return e('Please add a valid email.'); if ((d.phone || '').replace(/\D/g, '').length < 8) return e('Please add a mobile number we can WhatsApp.');
-  if (!d.address || !d.area) return e('Please add your address and area.'); if (!d.budget) return e('Pick a rough budget — it helps your designer.'); cgo('meet'); };
+  if (!d.address || !d.area) return e('Please add your address and area.'); if (!d.budget) return e('Pick a rough budget — it helps your designer.'); if (d.budget === 'custom' && !(d.budgetAmount >= 1000)) return e('Type your budget in EGP (for example 1500000).'); cgo('meet'); };
 
 /* ---------- step 4: designer meeting ---------- */
 const SLOT_TIMES = ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30'];
@@ -2530,15 +2622,15 @@ CP_CLICK.confirm = () => {
   let c = DB.customers.find(x => (x.email && x.email.toLowerCase() === d.email.toLowerCase()) || x.primaryPhone.replace(/\D/g, '') === d.phone.replace(/\D/g, ''));
   if (!c) { c = { id: uid('c'), name: d.name, primaryPhone: d.phone, email: d.email, address: d.address + ', ' + d.area, source: 'website', notes: 'Booked through the website.', contactName: d.name, contactPhone: d.phone }; DB.customers.push(c); }
   const cat = CONFIG_LISTS.categories.find(x => x.id === d.type) ? d.type : 'private_party';
-  const band = BUDGET_BANDS.find(b => b.id === d.budget);
-  const proj = { id: uid('p'), code: nextCode(), customerId: c.id, title: `${d.name.split(' ')[0]}’s ${style.name}`, categoryId: cat, themeId: style.themeId, stage: 'new_lead', eventDate: PS.date, venueName: `Home ${d.space.toLowerCase()} — ${d.address}, ${d.area.split(',')[0]}`, guestCount: d.guests, chairCount: d.guests, tableCount: Math.ceil(d.guests / 10), perimeterMetres: 0, budget: band ? band.max : 0,
+  const band = BUDGET_BANDS.find(b => b.id === d.budget); const budgetVal = d.budget === 'custom' ? d.budgetAmount : band ? band.max : 0;
+  const proj = { id: uid('p'), code: nextCode(), customerId: c.id, title: `${d.name.split(' ')[0]}’s ${style.name}`, categoryId: cat, themeId: style.themeId, stage: 'new_lead', eventDate: PS.date, venueName: `Home ${d.space.toLowerCase()} — ${d.address}, ${d.area.split(',')[0]}`, guestCount: d.guests, chairCount: d.guests, tableCount: Math.ceil(d.guests / 10), perimeterMetres: 0, budget: budgetVal || 0,
     eventManagerId: null, venueVisit: null, siteVisitWaived: null, approval: null, pickingList: null, resources: [], communications: [], files: (d.insp || []).map(s => ({ name: 'inspiration', src: s, by: d.name, at: Date.now() })), depositAmount: 0, ownerId: 'u1', notes: 'Website booking.', createdAt: todayISO(), rushApproved: false,
-    booking: { source: 'website', packageId: p.id, styleId: style.id, timeOfDay: PS.time, palette: d.palette, space: d.space, address: d.address, area: d.area, accessNotes: d.access, budgetBand: d.budget, extra: d.extra, inspiration: d.insp || [], designerId: u.id, createdAt: Date.now(),
+    booking: { source: 'website', packageId: p.id, styleId: style.id, timeOfDay: PS.time, palette: d.palette, space: d.space, address: d.address, area: d.area, accessNotes: d.access, budgetBand: d.budget, budgetAmount: d.budget === 'custom' ? d.budgetAmount : null, extra: d.extra, inspiration: d.insp || [], designerId: u.id, createdAt: Date.now(),
       meeting: { date: m.date, time: m.time, mode: m.mode, notes: m.notes || '', status: 'scheduled' }, siteVisit: null, messages: [],
       notices: [{ kind: 'email', to: d.email, text: 'includes your meeting link and calendar invite' }, { kind: 'sms', to: d.phone, text: 'we’ll text a reminder the day before your meeting' }] } };
   DB.projects.push(proj);
   DB.designs.push({ id: uid('d'), projectId: proj.id, title: `${d.name.split(' ')[0]} — ${style.name.split(' ').slice(0, 2).join(' ')}`, status: 'inspiration', feel: '', formality: 'balanced', colors: d.palette || '', textures: '', lighting: '', notes: 'From the website booking.', updatedAt: Date.now(), images: (d.insp || []).slice() });
-  post('Website', 'system', `🌐 New website booking ${proj.code} — ${d.name}, ${p.name}, ${d.guests} guests on ${fmtDate(PS.date)}. Meeting with ${u.name} ${fmtDate(m.date)} ${m.time}.`);
+  post('Website', 'system', `🌐 New website booking ${proj.code} — ${d.name}, ${p.name}${d.budget === 'custom' ? ' (budget ' + money(d.budgetAmount) + ')' : ''}, ${d.guests} guests on ${fmtDate(PS.date)}. Meeting with ${u.name} ${fmtDate(m.date)} ${m.time}.`);
   notify(['admin', 'designer'], `New website booking ${proj.code}: ${d.name} — ${p.name}.`, proj.id);
   saveDB(); const code = proj.code; PS = { f: PS.f, tab: PS.tab, q: '', last: code }; psSave(); cgo('done/' + code);
 };
@@ -2552,11 +2644,11 @@ function cpDone(code) {
     <p class="mute" style="font-size:17px">Your booking is pending until your designer meeting. We'll keep ${new Date(p.eventDate + 'T00:00:00').getDate()} ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long' })} for you while we plan the details together.</p>
     <div class="ref"><span class="mute">Booking reference</span><b>${h(p.code)}</b><button class="btn sm" data-cp="copy" data-v="${h(p.code)}">⧉ Copy</button></div>
     <h3 class="serif" style="font-size:26px;margin:28px 0 8px">Booking summary</h3><div class="grid2b"><div><div class="ln"><span>Package</span><b>${h(pk.name)}</b></div><div class="ln"><span>Event date</span><b>${dShort(p.eventDate).replace(',', '')} ${new Date(p.eventDate).getFullYear()}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div><div class="ln"><span>Theme</span><b>${h((pkgOf(b.styleId) || pk).style)}${b.palette ? ' · ' + h(b.palette.toLowerCase().split(' and ')[0]) : ''}</b></div></div>
-      <div><div class="ln"><span>Home address</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>Budget range</span><b>EGP ${h((BUDGET_BANDS.find(x => x.id === b.budgetBand) || {}).label || '—')}</b></div><div class="ln"><span>Designer meeting</span><b>${dShort(m.date).replace(',', '')}, ${t12(m.time)}, ${m.mode === 'online' ? 'online' : 'studio'}</b></div><div class="ln"><span>Status</span><span class="chip c-gold">Pending</span></div></div></div>
+      <div><div class="ln"><span>Home address</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>${b.budgetBand === 'custom' ? 'Budget' : 'Budget range'}</span><b>${h(budgetText(b, p))}</b></div><div class="ln"><span>Designer meeting</span><b>${dShort(m.date).replace(',', '')}, ${t12(m.time)}, ${m.mode === 'online' ? 'online' : 'studio'}</b></div><div class="ln"><span>Status</span><span class="chip c-gold">Pending</span></div></div></div>
     <h3 class="serif" style="font-size:26px;margin:28px 0 8px">We've let you know</h3>${(b.notices || []).map(n => `<div class="ntc"><i>${n.kind === 'email' ? '✉' : '💬'}</i><div><b>${n.kind === 'email' ? 'Confirmation email sent' : 'SMS sent'}</b><small>${h(n.to)} · ${h(n.text)}</small></div><span class="chip c-ok">Sent</span></div>`).join('')}
     <p class="tiny mute">Demo: messages are simulated — nothing is actually sent.</p>
     <div class="toolbar" style="margin-top:18px"><a class="btn b1 big" href="#/c/my/${h(p.code)}">Go to my dashboard</a><button class="btn big" data-cp="print">⤓ Download summary (PDF)</button><button class="btn big" data-cp="ics" data-v="${h(p.code)}">+ Add meeting to calendar</button></div></div>
-  <aside><div class="cpcard">${dep ? `<p class="ey">Deposit</p><h3 class="serif" style="font-size:24px">Your date is secured ✓</h3><p class="mute small">${money(dep.amount)} paid by ${h(dep.method)} on ${fmtDate(dep.receivedAt)}. It's deducted from your final invoice.</p>`
+  <aside><div class="cpcard">${pk.custom && !dep ? `<p class="ey">Deposit</p><h3 class="serif" style="font-size:24px;margin:4px 0">Paid after your quote</h3><p class="mute small">Custom events are priced by quotation. Once you accept it, a ${DB.config.depositPercent}% deposit of the final price secures your date.</p>` : dep ? `<p class="ey">Deposit</p><h3 class="serif" style="font-size:24px">Your date is secured ✓</h3><p class="mute small">${money(dep.amount)} paid by ${h(dep.method)} on ${fmtDate(dep.receivedAt)}. It's deducted from your final invoice.</p>`
       : `<p class="ey">Optional</p><h3 class="serif" style="font-size:26px;margin:4px 0">Secure your date with a deposit</h3><p class="mute small">A deposit guarantees your date and decorations. It is deducted from your final invoice and fully refundable until the site visit.</p>
       <button class="opt ${PS.pay !== 'later' ? 'on' : ''}" data-cp="payOpt" data-v="now"><span><b>Pay ${DB.config.depositPercent}% deposit now</b><small>${money(depAmt)} of ${money(pk.fromPrice)}</small></span><em></em></button><button class="opt ${PS.pay === 'later' ? 'on' : ''}" data-cp="payOpt" data-v="later"><span><b>Pay later</b><small>After your designer meeting</small></span><em></em></button>
       <div class="chips" style="margin:12px 0">${['💳 Card', 'Fawry', 'InstaPay', 'Bank transfer'].map(x => `<button class="pill ${(PS.method || '💳 Card') === x ? 'on' : ''}" data-cp="meth" data-v="${x}">${x}</button>`).join('')}</div>
@@ -2602,9 +2694,9 @@ function cpMy(code, tab) {
   const upcoming = `<div class="up"><div><i>🖥</i><span><b>Design meeting</b><small>${dShort(m.date).replace(',', ' ·')} · ${t12(m.time)} · ${m.mode === 'online' ? 'online' : 'studio'}${m.status === 'done' ? ' · notes shared' : ''}</small></span>${m.status === 'done' ? '<span class="chip c-ok">Done</span>' : ''}</div>
     <div><i>📍</i><span><b>Site visit</b><small>${b.siteVisit ? `${dShort(b.siteVisit.date).replace(',', ' ·')} · ${t12(b.siteVisit.time)}${b.siteVisit.status === 'proposed' ? ' · awaiting your confirmation' : ''}` : 'Your designer will propose a date after the meeting'}</small></span>${b.siteVisit ? `<span class="chip ${b.siteVisit.status === 'proposed' ? 'c-bad' : 'c-ok'}">${b.siteVisit.status === 'proposed' ? 'To confirm' : 'Confirmed'}</span>` : ''}</div>
     <div><i>✦</i><span><b>Your event</b><small>${dShort(p.eventDate).replace(',', ' ·')} · at your home in ${h(b.area.split(',')[0])}</small></span></div></div>`;
-  const depCard = `<div class="cpcard"><h3 class="serif h3b">Deposit ${dep ? '<span class="chip c-ok">Paid</span>' : '<span class="chip c-gold">Not paid yet</span>'}</h3>${dep ? `<div class="ln"><span>Paid ${fmtDate(dep.receivedAt).replace(/ \d{4}$/, '')}</span><b>${money(dep.amount)}</b></div>` : `<p class="small mute">Pay ${DB.config.depositPercent}% to secure your date.</p><a class="btn b1 sm" href="#/c/done/${h(p.code)}">Pay deposit</a>`}<div class="ln"><span>Remaining ${price ? '' : '(estimate)'}</span><b>${money((price || pk.fromPrice) - paid)}</b></div></div>`;
+  const depCard = `<div class="cpcard"><h3 class="serif h3b">Deposit ${dep ? '<span class="chip c-ok">Paid</span>' : '<span class="chip c-gold">Not paid yet</span>'}</h3>${dep ? `<div class="ln"><span>Paid ${fmtDate(dep.receivedAt).replace(/ \d{4}$/, '')}</span><b>${money(dep.amount)}</b></div>` : pk.custom && !price ? `<p class="small mute">${DB.config.depositPercent}% of the final price, once you accept your quote.</p>` : `<p class="small mute">Pay ${DB.config.depositPercent}% to secure your date.</p><a class="btn b1 sm" href="#/c/done/${h(p.code)}">Pay deposit</a>`}<div class="ln"><span>Remaining ${price ? '' : '(estimate)'}</span><b>${price || pk.fromPrice ? money((price || pk.fromPrice) - paid) : 'After your quote'}</b></div></div>`;
   const msgCard = `<div class="cpcard"><h3 class="serif h3b">Messages</h3>${lastMsg ? `<div class="cmsg"><div class="avs"></div><div><b>${h(lastMsg.name)}</b> <span class="small mute">· ${fmtDateTime(lastMsg.at)}</span><p>${h(lastMsg.text)}</p></div></div>` : '<p class="mute small">No messages yet.</p>'}<a class="small" href="#/c/my/${h(p.code)}/messages">Open messages →</a></div>`;
-  const details = `<div class="cpcard"><h3 class="serif h3b">Booking details <button class="btn sm" data-cp="editBk" data-v="${h(p.code)}">Edit details</button></h3><div class="grid2b"><div><div class="ln"><span>Package</span><b>${h(pk.name)}</b></div><div class="ln"><span>Date</span><b>${dShort(p.eventDate).replace(',', '')}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div></div><div><div class="ln"><span>Home</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>Budget</span><b>EGP ${h(((BUDGET_BANDS.find(x => x.id === b.budgetBand) || {}).label || '—').toLowerCase())}</b></div><div class="ln"><span>Designer</span><b>${h(u.name)}</b></div></div></div></div>`;
+  const details = `<div class="cpcard"><h3 class="serif h3b">Booking details <button class="btn sm" data-cp="editBk" data-v="${h(p.code)}">Edit details</button></h3><div class="grid2b"><div><div class="ln"><span>Package</span><b>${h(pk.name)}</b></div><div class="ln"><span>Date</span><b>${dShort(p.eventDate).replace(',', '')}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div></div><div><div class="ln"><span>Home</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>Budget</span><b>${h(budgetText(b, p))}</b></div><div class="ln"><span>Designer</span><b>${h(u.name)}</b></div></div></div></div>`;
   let main = '';
   if (tab === 'overview') main = `<p class="ey">My booking · ${h(p.code)}</p><div class="toolbar"><h1 class="serif" style="font-size:52px">${st >= 2 ? 'Welcome back' : 'Hello'}, ${h(c.name.split(' ')[0])}</h1><span class="grow"></span><span class="chip c-gold" style="font-size:14px;padding:6px 14px">${statusLabel}</span></div>
     <div class="cpcard"><div class="toolbar"><h3 class="serif" style="font-size:24px;margin:0">Booking status</h3><span class="grow"></span><span class="small mute">${h(pk.name)} · ${dShort(p.eventDate).replace(',', '')} ${new Date(p.eventDate).getFullYear()}</span></div>
@@ -2647,6 +2739,11 @@ function cpHow() {
     <a class="btn b1 big" href="#/c">Browse packages</a></div>`);
 }
 
+function customCard(p) {
+  return `<div class="pkc custom"><div class="pkimg" style="${grad(p)}"><span class="badge">${h(p.badge)}</span><span class="cbig">✦</span></div><div class="pkb"><span class="tag">Made for you</span><h3>Custom event</h3><p class="mute small">Weddings, galas, corporate and big celebrations · any size, any budget — even EGP 1M+</p>
+    <div class="pkf"><span><b>Custom quote</b></span><button class="btn b1" data-cp="pick" data-v="${p.id}">Plan a custom event</button></div></div></div>`;
+}
+
 /* ===================== ERP side of website bookings ===================== */
 function tabBooking(p) {
   const b = p.booking, pk = pkgOf(b.packageId) || {}, c = Q.cust(p.customerId), u = Q.user(b.designerId), m = b.meeting, sv = b.siteVisit;
@@ -2655,8 +2752,8 @@ function tabBooking(p) {
   const band = (BUDGET_BANDS.find(x => x.id === b.budgetBand) || {}).label;
   return `<div class="banner info">Booked by the customer on the website · ${fmtDateTime(b.createdAt)} · <a href="#/c/my/${h(p.code)}" target="_blank" rel="noopener">See what ${h(c.name.split(' ')[0])} sees ↗</a></div>
   <div class="grid2"><div>
-    <div class="panel"><h3>Request</h3><div class="kv"><div>Package</div><div>${h(pk.name || '—')} <span class="mute small">from ${money(pk.fromPrice)}</span></div><div>Date</div><div>${fmtDate(p.eventDate)} · ${h(b.timeOfDay)}</div><div>Guests</div><div>${p.guestCount}</div><div>Where</div><div>${h(b.space)} · ${h(b.address)}, ${h(b.area)}</div>
-      <div>Access notes</div><div>${h(b.accessNotes || '—')}</div><div>Colour palette</div><div>${h(b.palette || '—')}</div><div>Budget band</div><div>${band ? 'EGP ' + h(band) : '—'}</div><div>Anything else</div><div>${h(b.extra || '—')}</div><div>Contact</div><div>${h(c.primaryPhone)} · ${h(c.email || '')}</div></div>
+    <div class="panel"><h3>Request</h3><div class="kv"><div>Package</div><div>${h(pk.name || '—')} <span class="mute small">${pk.custom ? 'priced by quotation' : 'from ' + money(pk.fromPrice)}</span></div><div>Date</div><div>${fmtDate(p.eventDate)} · ${h(b.timeOfDay)}</div><div>Guests</div><div>${p.guestCount}</div><div>Where</div><div>${h(b.space)} · ${h(b.address)}, ${h(b.area)}</div>
+      <div>Access notes</div><div>${h(b.accessNotes || '—')}</div><div>Colour palette</div><div>${h(b.palette || '—')}</div><div>Budget</div><div>${h(budgetText(b, p))}</div><div>Anything else</div><div>${h(b.extra || '—')}</div><div>Contact</div><div>${h(c.primaryPhone)} · ${h(c.email || '')}</div></div>
       ${b.inspiration && b.inspiration.length ? `<p class="ey" style="margin:14px 0 6px">Inspiration photos</p><div class="gal">${b.inspiration.map(s => `<div class="ph"><img src="${s}" alt=""></div>`).join('')}</div>` : ''}</div>
     <div class="panel"><h3>Messages with ${h(c.name.split(' ')[0])}</h3><div class="msgs" style="max-height:280px;overflow:auto">${(b.messages || []).map(x => `<div class="msg"><div class="who"><b>${h(x.name)}</b><span class="chip ${x.from === 'customer' ? 'c-info' : 'c-gold'}">${x.from === 'customer' ? 'Customer' : 'Tables'}</span><span>${fmtDateTime(x.at)}</span></div><p>${h(x.text)}</p></div>`).join('') || empty('No messages yet')}</div>
       ${canAct ? `<form id="bkMsg" class="toolbar" style="margin-top:10px"><input type="text" id="bkMsgI" maxlength="500" placeholder="Write to the customer — shows on their dashboard" style="flex:1"><button class="btn b1">Send</button></form>` : ''}</div></div>
@@ -2751,7 +2848,7 @@ async function apiPoll(force) {
 function setLive() {
   const el = document.getElementById('liveBadge'); if (!el) return;
   el.className = 'livebadge ' + (!API.on ? 'off' : API.offline ? 'warn' : API.busy ? 'busy' : 'on');
-  el.textContent = !API.on ? 'Offline demo' : API.offline ? 'Reconnecting…' : API.busy ? 'Saving…' : '● Live database';
+  const txt = !API.on ? 'Offline demo' : API.offline ? 'Reconnecting…' : API.busy ? 'Saving…' : 'Live database'; el.innerHTML = `<i>●</i><span> ${txt}</span>`;
   el.title = API.on ? 'Every change is saved to PostgreSQL through the back-end API' : 'No server: changes stay in this browser';
 }
 async function apiLogin(username, password) {
