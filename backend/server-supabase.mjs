@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { SUPABASE_URL, SUPABASE_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_KEY) { console.error('Set SUPABASE_URL and SUPABASE_KEY (see DEPLOYMENT.md).'); process.exit(1); }
 const PORT = +(process.env.PORT || 8787);
-const APP = process.env.APP || path.join(here, '..', 'tables-erp.html');
+const APP = process.env.APP || path.join(here, '..', 'frontend', 'tables-erp.html');
 const rpc = supabaseRpc(SUPABASE_URL, SUPABASE_KEY);
 
 http.createServer(async (req, res) => {

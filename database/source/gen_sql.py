@@ -1,5 +1,5 @@
 """Generates the Tables ERP PostgreSQL schema + API functions from one spec.
-Output: sql/01_schema.sql, sql/02_api.sql
+Output: database/01_schema.sql, database/02_api.sql
 Types: t text, n numeric, b bool, bf bool not null default false, d date (YYYY-MM-DD), ms timestamptz from JS epoch-ms, j jsonb,
        r reference text ('' -> null), with optional FK target table.
 """
@@ -323,6 +323,6 @@ end $$;""".replace("array['config', 'pricing', 'meta', 'calendarBlocks', 'repair
 api.append('create or replace function _wipe() returns void language plpgsql as $$ begin truncate ' + ', '.join(e.table for e in SPEC) + ' cascade; delete from app_settings; end $$;')
 api.append(open(os.path.join(os.path.dirname(__file__), 'api_handwritten.sql')).read())
 os.makedirs('sql', exist_ok=True)
-open('sql/01_schema.sql', 'w').write('\n\n'.join(schema) + '\n')
-open('sql/02_api.sql', 'w').write('\n\n'.join(api) + '\n')
+open(os.path.join(os.path.dirname(__file__), '..', '01_schema.sql'), 'w').write('\n\n'.join(schema) + '\n')
+open(os.path.join(os.path.dirname(__file__), '..', '02_api.sql'), 'w').write('\n\n'.join(api) + '\n')
 print('tables:', len(ALL_TABLES) + 1, 'fks:', len(fk_list))

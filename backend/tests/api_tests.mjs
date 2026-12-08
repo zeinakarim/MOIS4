@@ -6,9 +6,9 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import fs from 'fs';
 
 const db = new PGlite({ extensions: { pgcrypto } });
-await db.exec(fs.readFileSync('sql/01_schema.sql', 'utf8'));
-await db.exec(fs.readFileSync('sql/02_api.sql', 'utf8'));
-const seed = JSON.parse(fs.readFileSync('seed/demo-data.json', 'utf8'));
+await db.exec(fs.readFileSync('../database/01_schema.sql', 'utf8'));
+await db.exec(fs.readFileSync('../database/02_api.sql', 'utf8'));
+const seed = JSON.parse(fs.readFileSync('../database/seed/demo-data.json', 'utf8'));
 const call = async (sql, p) => { try { return { ok: true, v: (await db.query(sql, p)).rows[0].r }; } catch (e) { return { ok: false, err: e.message }; } };
 
 let pass = 0; const fails = [];
