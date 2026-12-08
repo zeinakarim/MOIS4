@@ -7,7 +7,7 @@ One system with three tiers, all in this repository.
 
 | Tier | What | Where in this repo |
 |---|---|---|
-| **Front end** | The ERP (18 screens, 9 roles) and the customer booking website. One self-contained HTML/JavaScript file. | [`tables-erp.html`](tables-erp.html) |
+| **Front end** | The ERP (18 screens, 9 roles) and the customer booking website, published on Lovable: **https://tables-erp.lovable.app/**. Its source is a single file, kept here for reference. | [`tables-erp.html`](tables-erp.html) (served by the Lovable project as `public/tables-erp.html`) |
 | **Back end** | REST API (`/api/...`): sign-in, role permissions, saving, public website rules, database browser. TypeScript. | [`backend/tables-api.ts`](backend/tables-api.ts), [`lovable/`](lovable) (Lovable server routes), [`backend/server-supabase.mjs`](backend/server-supabase.mjs) (standalone server) |
 | **Database** | PostgreSQL 17 on Supabase: 44 tables, 37 foreign keys, row-level security, all business rules as `api_*` functions. | [`backend/sql/`](backend/sql), demo data in [`backend/seed/`](backend/seed) |
 

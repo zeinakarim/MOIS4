@@ -28,9 +28,11 @@ Everything below is a demo with fictional data. Nothing here is a secret that pr
 Tip: on the sign-in page each demo account can be clicked to fill the form. Different roles see and may change different things, which is a good thing to test.
 
 ## Database access
-**Easiest:** open the database browser link above. It lists the 44 tables with their columns, keys and rows (password hashes are hidden).
+**The live app saves into the Supabase project below**, a PostgreSQL 17 database that is separate from Lovable. Anything typed in the app is stored there.
 
-**Supabase project** (separate PostgreSQL 17 database, same schema and demo data):
+**Easiest way to look:** open the database browser link above. It lists the 44 tables with their columns, keys and rows (password hashes are hidden).
+
+**Supabase project:**
 | | |
 |---|---|
 | Project | `tables-erp-database` (reference `tafvqubgatxtcpolgshx`, region eu-central-1) |

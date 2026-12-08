@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { errorFromMessage, handleApi, supabaseRpc, type Rpc } from "@/lib/tables-api";
 
-// Same database switch as src/routes/api/$.ts (secrets TABLES_DB_URL + TABLES_DB_KEY, else Lovable Cloud).
+// Database used by the API: a separate Supabase project (publishable key; safe to be public because the
+// tables are closed and only the api_* functions can be called). Set the secret TABLES_DB_URL to "builtin"
+// to go back to this project's built-in database.
+const DEFAULT_DB_URL = "https://tafvqubgatxtcpolgshx.supabase.co";
+const DEFAULT_DB_KEY = "sb_publishable_1TMOCDBNsOGa1klwUah6zA_dsNHmKkW";
+
 async function makeRpc(): Promise<Rpc> {
-  const url = process.env.TABLES_DB_URL;
-  const key = process.env.TABLES_DB_KEY;
-  if (url && key) return supabaseRpc(url, key);
+  const url = process.env["TABLES_DB_URL"] || DEFAULT_DB_URL;
+  if (url !== "builtin") return supabaseRpc(url, process.env["TABLES_DB_KEY"] || DEFAULT_DB_KEY);
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return async (fn, args = {}) => {

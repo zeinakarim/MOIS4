@@ -25,14 +25,9 @@ This is how the live demo runs: **https://tables-erp.lovable.app/**
 The Lovable project contains: `public/tables-erp.html` (the front end), `src/lib/tables-api.ts` (copy of `backend/tables-api.ts`),
 and the two API routes in [`lovable/src/routes/api/`](lovable/src/routes/api).
 1. Publish the project (**Publish** button, top right of the Lovable editor; it says **Update** after the first publish).
-2. To use your own Supabase project instead of Lovable's built-in database, add two project secrets in Lovable (Settings → Secrets):
-
-   | Secret | Value |
-   |---|---|
-   | `TABLES_DB_URL` | `https://<project-ref>.supabase.co` |
-   | `TABLES_DB_KEY` | the project's **publishable** key (Supabase → Project Settings → API Keys) |
-
-   Then press **Update**. Remove the secrets to go back to the built-in database.
+2. The API routes point at the Supabase project whose address and publishable key are written at the top of `src/routes/api/$.ts` and `index.ts`
+   (currently `tafvqubgatxtcpolgshx`). To use a different Supabase project, change those two values (or add the Lovable secrets `TABLES_DB_URL` and `TABLES_DB_KEY`, which win over the defaults), then press **Update**.
+   Set the secret `TABLES_DB_URL` to `builtin` to go back to the Lovable Cloud database built into the project.
 3. Check it works: open `/api/health` (should show `"ok": true`), `/api/db` (browsable database) and the app itself.
 
 ### 3. Check a deployment

@@ -10,5 +10,5 @@ These files are the parts of the Lovable project (TanStack Start) that this app 
 
 The home page (`src/routes/index.tsx`) is a full-screen iframe that opens `/tables-erp.html`.
 
-**Which database?** If the Lovable secrets `TABLES_DB_URL` and `TABLES_DB_KEY` are set, the API uses that separate Supabase project.
-If they are not set, it uses the Lovable Cloud database built into the project. See `../DEPLOYMENT.md`.
+**Which database?** The live app uses the separate Supabase project `tafvqubgatxtcpolgshx` (address and publishable key are the defaults in the route files).
+Override with the Lovable secrets `TABLES_DB_URL` / `TABLES_DB_KEY`, or set `TABLES_DB_URL` to `builtin` to use the Lovable Cloud database built into the project. See `../DEPLOYMENT.md`.
