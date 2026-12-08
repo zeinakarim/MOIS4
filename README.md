@@ -42,6 +42,14 @@ database/04_demo_data.sql    demo data (981 rows)
 database/seed/ , source/     demo data in JSON; generator for the SQL
 ```
 
+## Security notes
+- Not signed in: only the public customer website's data is returned (packages, prices, date availability, and website bookings). No staff data, no other customers.
+- Signed in: data and saves are limited by role; only an admin can approve events, change settings or read the audit log.
+- 5 wrong passwords for one username lock it for a minute. Failed sign-ins are recorded in the audit log, as is every stage change.
+- The database refuses invalid stages and negative amounts. Two events may share a day but not a venue.
+- `/api/db` is a read-only demo browser; turn it off before any real data goes in.
+- Known limits: two people saving the same record at once is last-save-wins; the deposit check before "In Execution" is in the screens (admin override).
+
 ## Tests (all passing)
 ```bash
 cd backend && npm install && npm test        # 78 back-end checks on a real PostgreSQL

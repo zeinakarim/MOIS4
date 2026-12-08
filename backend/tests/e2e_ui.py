@@ -62,6 +62,18 @@ def run():
         txt = page.inner_text('body')
         if len(txt) < 200: problems.append('[public] customer website looks empty')
         if BAD_TEXT.search(txt): problems.append('[public] suspicious text on customer website')
+        # the public site only receives what it needs (no staff data), and its pages still work
+        pub = page.evaluate("fetch('/api/bootstrap',{cache:'no-store'}).then(r=>r.json())")
+        if pub.get('employees') or pub.get('expenses') or pub.get('suppliers') or pub.get('payslips'): problems.append('[public] staff data is visible without signing in')
+        if len(pub.get('customers', [])) > 3: problems.append('[public] too many customers visible without signing in')
+        pages = ['#/c', '#/c/packages', '#/c/how', '#/c/past', '#/c/bookings']
+        pk = (pub.get('packages') or [{}])[0].get('id')
+        if pk: pages += ['#/c/date/' + pk, '#/c/details/' + pk]
+        for h in pages:
+            page.goto(APP + h, wait_until='networkidle'); page.wait_for_timeout(500)
+            t = page.inner_text('body')
+            if len(t) < 100 or BAD_TEXT.search(t): problems.append(f'[public] {h} looks broken')
+        if page.evaluate('DB.packages.length') == 0: problems.append('[public] no packages loaded on the customer website')
         problems.extend(errs); ctx.close()
         browser.close()
 

@@ -2199,11 +2199,11 @@ async function boot() {
   setLang(LS.get(LS_LANG) || 'en'); DEMO_USERS = seed().users.map(u => ({ username: u.username, password: u.password }));
   $('#root').innerHTML = '<div class="login"><div class="box" style="text-align:center"><div class="brand" style="justify-content:center;padding:0 0 10px"><i>✦</i><div><b>Tables</b><small>Event ERP</small></div></div><p class="mute">Connecting to the database…</p></div></div>';
   if (await apiDetect()) {
+    const tok0 = LS.get(LS_TOKEN); if (tok0) API.token = tok0;   // restore the saved sign-in first, so the server sends staff data
     try { await apiLoad(); } catch (e) { API.on = false; }
   }
   if (API.on) {
-    const tok = LS.get(LS_TOKEN);
-    if (tok) { API.token = tok; try { const r = await apiFetch('/me'); ME = DB.users.find(u => u.id === r.user.id) || r.user; } catch (e) { API.token = null; LS.del(LS_TOKEN); ME = null; } }
+    if (API.token) { try { const r = await apiFetch('/me'); ME = DB.users.find(u => u.id === r.user.id) || r.user; } catch (e) { API.token = null; LS.del(LS_TOKEN); ME = null; } }
     setInterval(apiPoll, 15000);
   } else {
     loadDB(); const sid = LS.get(LS_SESSION); if (sid) ME = DB.users.find(u => u.id === sid) || null;
@@ -2840,7 +2840,8 @@ async function apiPoll(force) {
   if (!API.on || API.busy) return;
   if (!force && (document.hidden || $('.ov') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))) return;
   try {
-    const data = await apiFetch('/bootstrap'); if (API.busy) return;
+    const tk = API.token; const data = await apiFetch('/bootstrap'); if (API.busy || tk !== API.token) return;
+    if (tk && data.public) { toast('Your session ended — please sign in again.'); API.token = null; LS.del(LS_TOKEN); ME = null; applyServerData(data); renderLogin(); return; }
     const changed = COLLECTIONS.some(c => JSON.stringify(data[c]) !== JSON.stringify(DB[c])) || SETTING_KEYS.some(k => JSON.stringify(data[k]) !== JSON.stringify(DB[k]));
     if (changed) { const y = window.scrollY; applyServerData(data); if (ME || /^#\/(c|rate)/.test(location.hash)) { router(); window.scrollTo(0, y); } }
     API.offline = false; setLive();

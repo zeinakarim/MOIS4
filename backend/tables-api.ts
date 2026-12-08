@@ -4,7 +4,7 @@
  */
 export type Rpc = (fn: string, args?: Record<string, unknown>) => Promise<unknown>;
 
-const STATUS: Record<string, number> = { BAD_LOGIN: 401, SIGNED_OUT: 401, FORBIDDEN: 403, NOT_FOUND: 404, BAD_REQUEST: 400 };
+const STATUS: Record<string, number> = { BAD_LOGIN: 401, SIGNED_OUT: 401, FORBIDDEN: 403, NOT_FOUND: 404, BAD_REQUEST: 400, CONFLICT: 409, TOO_MANY: 429 };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 
 export class ApiError extends Error { status: number; constructor(message: string, status = 400) { super(message); this.status = status; } }
@@ -52,14 +52,14 @@ export async function handleApi(req: Request, rpc: Rpc): Promise<Response> {
     if (req.method === 'GET') {
       if (seg.length === 0) return html(indexPage(origin, (await rpc('api_health')) as any, (await rpc('api_log_recent', { p_limit: 12 })) as any[]));
       if (seg[0] === 'health') return json(await rpc('api_health'));
-      if (seg[0] === 'bootstrap') return json(await rpc('api_bootstrap'));
+      if (seg[0] === 'bootstrap') return json(await rpc('api_bootstrap_for', { p_token: bearer(req) }));
       if (seg[0] === 'me') return json(await rpc('api_me', { p_token: bearer(req) }));
-      if (seg[0] === 'log') return json(await rpc('api_log_recent', { p_limit: Number(url.searchParams.get('limit') || 50) }));
+      if (seg[0] === 'log') return json(await rpc('api_log_for', { p_limit: Number(url.searchParams.get('limit') || 50), p_token: bearer(req) }));
       if (seg[0] === 'collections' && seg.length === 1) {
-        const d = (await rpc('api_bootstrap')) as Record<string, unknown>;
+        const d = (await rpc('api_bootstrap_for', { p_token: bearer(req) })) as Record<string, unknown>;
         return json(Object.fromEntries(Object.entries(d).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, { count: (v as unknown[]).length, url: `${origin}/api/collections/${k}` }])));
       }
-      if (seg[0] === 'collections' && seg.length === 2) return json(await rpc('api_collection', { p_name: seg[1] }));
+      if (seg[0] === 'collections' && seg.length === 2) return json(await rpc('api_collection_for', { p_name: seg[1], p_token: bearer(req) }));
       if (seg[0] === 'db' && seg.length === 1) return url.searchParams.get('format') === 'json' ? json(await rpc('api_db_tables')) : html(dbPage(origin, (await rpc('api_db_tables')) as any[]));
       if (seg[0] === 'db' && seg.length === 2) {
         const page = Math.max(1, Number(url.searchParams.get('page') || 1)), size = 50;
@@ -71,7 +71,7 @@ export async function handleApi(req: Request, rpc: Rpc): Promise<Response> {
       throw new ApiError('No such endpoint. See ' + origin + '/api', 404);
     }
     if (req.method === 'POST') {
-      if (seg[0] === 'login') { const b = await body(req); return json(await rpc('api_login', { p_username: String(b.username || ''), p_password: String(b.password || '') })); }
+      if (seg[0] === 'login') { const b = await body(req); const r = (await rpc('api_login', { p_username: String(b.username || ''), p_password: String(b.password || '') })) as any; if (r && r.error) throw new ApiError(r.error, r.status || 401); return json(r); }
       if (seg[0] === 'logout') return json(await rpc('api_logout', { p_token: bearer(req) }));
       if (seg[0] === 'sync') return json(await rpc('api_sync', { p_token: bearer(req), p_payload: await body(req) }));
       if (seg[0] === 'public' && seg[1] === 'sync') return json(await rpc('api_public_sync', { p_payload: await body(req) }));

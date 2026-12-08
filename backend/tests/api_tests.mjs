@@ -23,9 +23,10 @@ check('seed cannot be loaded twice', !(await call('select api_load_seed($1) r', 
 const PW = { admin: 'admin123', finance: 'finance123', operations: 'ops123', eventmanager: 'event123', eventmanager2: 'event123', designer: 'designer123', keeper: 'keeper123', warehouse: 'warehouse123', nour: 'nour123' };
 const tok = {};
 for (const [u, p] of Object.entries(PW)) { const r = await call('select api_login($1,$2) r', [u, p]); allowed('login ' + u, r); if (r.ok) tok[u] = r.v.token; }
-denied('wrong password rejected', await call("select api_login('admin','wrong') r"), 'BAD_LOGIN');
-denied('unknown user rejected', await call("select api_login('ghost','x') r"), 'BAD_LOGIN');
-denied("sql-injection style username rejected", await call(`select api_login($1,'x') r`, ["admin' or '1'='1"]), 'BAD_LOGIN');
+const badLogin = (name, r) => check(name, r.ok && r.v && r.v.error && r.v.status === 401 && !r.v.token, JSON.stringify(r));
+badLogin('wrong password rejected', await call("select api_login('admin','wrong') r"));
+badLogin('unknown user rejected', await call("select api_login('ghost','x') r"));
+badLogin('sql-injection style username rejected', await call(`select api_login($1,'x') r`, ["admin' or '1'='1"]));
 check('username is case-insensitive', (await call("select api_login('ADMIN','admin123') r")).ok);
 check('password hashes are bcrypt', (await call("select bool_and(password_hash like '$2%') r from users")).v === true);
 allowed('api_me works with token', await call('select api_me($1) r', [tok.admin]));
@@ -33,11 +34,28 @@ denied('api_me rejects bad token', await call("select api_me('nope') r"), 'SIGNE
 allowed('logout', await call('select api_logout($1) r', [(await call("select api_login('nour','nour123') r")).v.token]));
 
 // ---- reading
-const boot = (await call('select api_bootstrap() r')).v;
+const boot = (await call('select api_bootstrap_for($1) r', [tok.admin])).v;
 for (const k of ['users', 'customers', 'projects', 'quotations', 'payments', 'expenses', 'inventory', 'themes'])
   check('bootstrap returns all ' + k, boot[k].length === seed[k].length, `${boot[k].length} vs ${seed[k].length}`);
 check('bootstrap never exposes password hashes', !JSON.stringify(boot).includes('$2a$') && !JSON.stringify(boot).includes('password_hash'));
-denied('unknown collection', await call("select api_collection('nope') r"), 'NOT_FOUND');
+denied('unknown collection', await call("select api_collection_for('nope', $1) r", [tok.admin]), 'NOT_FOUND');
+denied('collection needs a sign-in', await call("select api_collection_for('customers', null) r"), 'SIGNED_OUT');
+denied('audit log needs an admin', await call('select api_log_for(10, $1) r', [tok.finance]), 'FORBIDDEN');
+check('old token-less functions give nothing away', !(await call("select api_collection('customers') r")).ok && !(await call('select api_log_recent(10) r')).ok && (await call('select api_bootstrap() r')).v.public === true);
+denied('audit log needs a sign-in', await call('select api_log_for(10, null) r'), 'FORBIDDEN');
+allowed('admin can read the audit log', await call('select api_log_for(10, $1) r', [tok.admin]));
+// ---- what an anonymous visitor (the public website) can read
+const pub = (await call('select api_bootstrap() r')).v;
+check('public view hides staff data', ['employees', 'payslips', 'expenses', 'suppliers', 'inventory', 'stockMovements', 'dispatches', 'notifications', 'messages'].every(k => pub[k].length === 0));
+check('public view shows only website customers', pub.customers.length === 1 && pub.customers[0].id === 'c_salma', String(pub.customers.length));
+check('public view shows only website payments/quotations', pub.payments.every(p => p.projectId === 'p17') && pub.quotations.every(q => q.projectId === 'p17'));
+check('public view still lists all projects for date availability', pub.projects.length === seed.projects.length);
+check('public view strips open projects to id/date/stage', pub.projects.filter(p => p.id !== 'p17' && p.stage !== 'closed').every(p => Object.keys(p).sort().join() === 'eventDate,id,stage'));
+check('public view gives closed events only showcase fields', pub.projects.filter(p => p.stage === 'closed').every(p => Object.keys(p).sort().join() === 'categoryId,eventDate,guestCount,id,stage,themeId,venueName'));
+check('public view hides budgets, notes and customer links', !pub.projects.some(p => p.id !== 'p17' && ('budget' in p || 'notes' in p || 'customerId' in p)));
+check('public view keeps packages, themes, config', pub.packages.length === seed.packages.length && pub.themes.length === seed.themes.length && !!pub.config && !!pub.pricing);
+check('public view has no password hashes', !JSON.stringify(pub).includes('$2a$') && !JSON.stringify(pub).includes('password_hash'));
+check('a signed-in staff member gets everything', boot.customers.length === seed.customers.length && boot.expenses.length === seed.expenses.length);
 
 // ---- staff permissions
 const p1 = seed.projects.find(p => p.id === 'p1');
@@ -65,7 +83,7 @@ check('rolled back: bad record not saved', (await call("select count(*)::int r f
 denied('record without id refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { customers: [{ name: 'No id' }] } }]), 'needs an id');
 // round trip: save a customer, read it back
 allowed('admin adds a customer', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { customers: [{ id: 'cT', name: 'Test Customer', primaryPhone: '+20 100 000 0000', email: 't@example.com', source: 'test' }] } }]));
-check('customer round-trips', ((await call('select api_collection($1) r', ['customers'])).v.find(c => c.id === 'cT') || {}).name === 'Test Customer');
+check('customer round-trips', ((await call('select api_collection_for($1, $2) r', ['customers', tok.admin])).v.find(c => c.id === 'cT') || {}).name === 'Test Customer');
 allowed('admin deletes a customer', await call('select api_sync($1,$2) r', [tok.admin, { deletes: { customers: ['cT'] } }]));
 check('customer deleted', (await call("select count(*)::int r from customers where id='cT'")).v === 0);
 
@@ -77,9 +95,26 @@ denied('website cannot delete', await call('select api_public_sync($1) r', [{ de
 denied('website cannot touch expenses', await call('select api_public_sync($1) r', [{ upserts: { expenses: [seed.expenses[0]] } }]), 'cannot change expenses');
 denied('website cannot touch users', await call('select api_public_sync($1) r', [{ upserts: { users: [seed.users[0]] } }]), 'cannot change users');
 denied('website booking must start as new lead', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, id: 'pBad', code: 'TBL-B', stage: 'won' }] } }]), 'start as New Lead');
-allowed('website creates a new booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, id: 'pNew', code: 'TBL-2026-09999', title: 'Test booking', stage: 'new_lead', booking: { ...salma.booking, messages: [] } }] } }]));
+allowed('website creates a new booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, id: 'pNew', code: 'TBL-2026-09999', title: 'Test booking', stage: 'new_lead', booking: { ...salma.booking, address: 'Unique test venue 1, Heliopolis', messages: [] } }] } }]));
 check('new booking exists as new_lead', (await call("select stage r from projects where id='pNew'")).v === 'new_lead');
 allowed('website confirms a site visit on its own booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, booking: { ...salma.booking, siteVisit: { date: '2026-12-10', time: '11:00', status: 'confirmed' } } }] } }]));
+
+// ---- login throttle (5 failures in a minute lock that username for the rest of the minute)
+for (let i = 0; i < 5; i++) await call("select api_login('keeper','wrong') r");
+denied('6th failed attempt is throttled', await call("select api_login('keeper','wrong') r"), 'TOO_MANY');
+check('failed sign-ins are kept in the audit log', (await call("select count(*)::int r from api_log where action='login_failed'")).v >= 5);
+denied('even the right password waits while throttled', await call("select api_login('keeper','keeper123') r"), 'TOO_MANY');
+allowed('other usernames are not affected', await call("select api_login('finance','finance123') r"));
+await db.exec("delete from api_log where action = 'login_failed'");
+allowed('throttle clears after the window', await call("select api_login('keeper','keeper123') r"));
+// ---- same venue, same day: refused. Same day, different venue: fine.
+const web = (id, address) => ({ ...salma, id, code: 'TBL-V' + id, title: 'V ' + id, stage: 'new_lead', eventDate: '2027-04-10', booking: { ...salma.booking, address, messages: [] } });
+allowed('first booking at a venue is accepted', await call('select api_public_sync($1) r', [{ upserts: { projects: [web('v1', '5 Palm Street, Zamalek')] } }]));
+denied('same venue, same day is refused', await call('select api_public_sync($1) r', [{ upserts: { projects: [web('v2', '  5 palm street, ZAMALEK ')] } }]), 'venue is already booked');
+allowed('same day, different venue is accepted', await call('select api_public_sync($1) r', [{ upserts: { projects: [web('v3', '9 Nile Road, Maadi')] } }]));
+// ---- audit trail records stage changes
+allowed('admin moves a stage (for the audit trail)', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { projects: [{ ...seed.projects.find(q => q.stage === 'quotation'), stage: 'rejected' }] } }]));
+check('audit log records the stage change', (await call("select (detail->'stageChanges'->0->>'to') r from api_log where action='sync' order by id desc limit 1")).v === 'rejected');
 
 // ---- data validity (found by an independent audit)
 denied('negative payment amount refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { payments: [{ ...seed.payments[0], amount: -5000 }] } }]), 'payments_amount_nonnegative');

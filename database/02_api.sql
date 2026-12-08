@@ -270,10 +270,15 @@ $$;
 create or replace function api_login(p_username text, p_password text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare v_id text; v_token text;
 begin
+  -- throttle: 5 failed sign-ins for the same username within one minute lock it for the rest of that minute
+  if (select count(*) from api_log where action = 'login_failed' and lower(actor) = lower(trim(p_username)) and at > now() - interval '1 minute') >= 5 then
+    raise exception 'TOO_MANY: Too many failed sign-in attempts. Please wait a minute and try again.' using errcode = '53400';
+  end if;
   select id into v_id from users where lower(username) = lower(trim(p_username)) and password_hash is not null and password_hash = crypt(p_password, password_hash);
   if v_id is null then
-    insert into api_log(actor, action, detail) values (p_username, 'login_failed', null);
-    raise exception 'BAD_LOGIN: Incorrect username or password.' using errcode = '28P01';
+    -- returned, not raised: an exception would roll the log entry back, and failed sign-ins must stay on record
+    insert into api_log(actor, action, detail) values (left(trim(p_username), 60), 'login_failed', null);
+    return jsonb_build_object('error', 'Incorrect username or password.', 'status', 401);
   end if;
   v_token := encode(gen_random_bytes(24), 'hex');
   insert into sessions(token, user_id, expires_at) values (v_token, v_id, now() + interval '12 hours');
@@ -292,21 +297,46 @@ begin
 end $$;
 
 -- ================= read =================
-create or replace function api_bootstrap() returns jsonb language sql stable security definer set search_path = public, extensions as $$
-  select _data() || jsonb_build_object('serverTime', (round(extract(epoch from now()) * 1000))::bigint)
-$$;
-create or replace function api_collection(p_name text) returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
+-- Signed-in staff get everything. Anyone else (the public customer website) gets only what that site needs:
+-- packages, themes, prices, policy, the staff list for the sign-in screen, date availability (id, date, stage only),
+-- (closed events also show category, theme, guest count and venue name, as the public Past events page does)
+-- and the full record of website bookings with their own customer, quotation, payments, design board and rating.
+create or replace function api_bootstrap_for(p_token text) returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
+declare d jsonb := _data(); v_t jsonb := jsonb_build_object('serverTime', (round(extract(epoch from now()) * 1000))::bigint); v_ids text[]; v_cust text[];
+begin
+  if _session_user(p_token) is not null then return d || v_t; end if;
+  v_ids := array(select p->>'id' from jsonb_array_elements(d->'projects') p where jsonb_typeof(p->'booking') = 'object');
+  v_cust := array(select p->>'customerId' from jsonb_array_elements(d->'projects') p where jsonb_typeof(p->'booking') = 'object');
+  return jsonb_build_object('public', true,
+    'users', d->'users', 'themes', d->'themes', 'packages', d->'packages', 'config', d->'config', 'pricing', d->'pricing', 'meta', d->'meta', 'calendarBlocks', d->'calendarBlocks',
+    'projects', (select coalesce(jsonb_agg(case when p->>'id' = any(v_ids) then p when p->>'stage' = 'closed' then jsonb_build_object('id', p->'id', 'eventDate', p->'eventDate', 'stage', p->'stage', 'categoryId', p->'categoryId', 'themeId', p->'themeId', 'guestCount', p->'guestCount', 'venueName', p->'venueName')
+      else jsonb_build_object('id', p->'id', 'eventDate', p->'eventDate', 'stage', p->'stage') end), '[]'::jsonb) from jsonb_array_elements(d->'projects') p),
+    'customers', (select coalesce(jsonb_agg(c), '[]'::jsonb) from jsonb_array_elements(d->'customers') c where c->>'id' = any(v_cust)),
+    'quotations', (select coalesce(jsonb_agg(c), '[]'::jsonb) from jsonb_array_elements(d->'quotations') c where c->>'projectId' = any(v_ids)),
+    'payments', (select coalesce(jsonb_agg(c), '[]'::jsonb) from jsonb_array_elements(d->'payments') c where c->>'projectId' = any(v_ids)),
+    'designs', (select coalesce(jsonb_agg(c), '[]'::jsonb) from jsonb_array_elements(d->'designs') c where c->>'projectId' = any(v_ids)),
+    'ratings', (select coalesce(jsonb_agg(c), '[]'::jsonb) from jsonb_array_elements(d->'ratings') c where c->>'projectId' = any(v_ids)),
+    'suppliers', '[]'::jsonb, 'inventory', '[]'::jsonb, 'resources', '[]'::jsonb, 'standardCosts', '[]'::jsonb, 'chains', '[]'::jsonb, 'productionRequests', '[]'::jsonb,
+    'dispatches', '[]'::jsonb, 'stockMovements', '[]'::jsonb, 'expenses', '[]'::jsonb, 'employees', '[]'::jsonb, 'payslips', '[]'::jsonb, 'messages', '[]'::jsonb,
+    'notifications', '[]'::jsonb, 'repairs', '[]'::jsonb) || v_t;
+end $$;
+-- the old, token-less versions stay in place but give nothing away
+create or replace function api_bootstrap() returns jsonb language sql stable security definer set search_path = public, extensions as $$ select api_bootstrap_for(null) $$;
+create or replace function api_collection_for(p_name text, p_token text) returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
 declare d jsonb := _data();
 begin
+  if _session_user(p_token) is null then raise exception 'SIGNED_OUT: Please sign in again.' using errcode = '28000'; end if;
   if not d ? p_name then raise exception 'NOT_FOUND: No collection called %', p_name using errcode = 'P0002'; end if;
   return d->p_name;
 end $$;
+create or replace function api_collection(p_name text) returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
+begin raise exception 'SIGNED_OUT: Please sign in again.' using errcode = '28000'; end $$;
 
 -- ================= write (staff) =================
 create or replace function api_sync(p_token text, p_payload jsonb) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_uid text := _session_user(p_token); v_roles text[]; v_name text; v_coll text; v_allowed text[]; v_item jsonb; v_old text; v_new text; v_title text;
-  v_can_approve boolean; v_res jsonb; v_settings boolean := false;
+  v_can_approve boolean; v_res jsonb; v_settings boolean := false; v_changes jsonb := '[]'::jsonb;
 begin
   if v_uid is null then raise exception 'SIGNED_OUT: Please sign in again.' using errcode = '28000'; end if;
   select array_agg(role), max(u.full_name), bool_or(u.grant_approve_events) into v_roles, v_name, v_can_approve
@@ -328,6 +358,7 @@ begin
     select stage, title into v_old, v_title from projects where id = v_item->>'id';
     v_new := v_item->>'stage';
     if v_old is distinct from v_new then
+      v_changes := v_changes || jsonb_build_object('project', v_item->>'id', 'from', v_old, 'to', v_new);
       if not ('admin' = any(v_roles)
               or (v_old is not null and 'finance' = any(v_roles) and v_new = 'quotation')
               or (v_old is not null and 'designer' = any(v_roles) and v_can_approve and v_new in ('approved', 'rejected', 'quotation'))) then
@@ -342,7 +373,8 @@ begin
   v_res := _apply(p_payload);
   insert into api_log(actor, action, detail) values (v_name, 'sync', jsonb_build_object(
     'upserts', (select jsonb_object_agg(k, jsonb_array_length(p_payload->'upserts'->k)) from jsonb_object_keys(coalesce(p_payload->'upserts', '{}'::jsonb)) k),
-    'deletes', (select jsonb_object_agg(k, p_payload->'deletes'->k) from jsonb_object_keys(coalesce(p_payload->'deletes', '{}'::jsonb)) k)));
+    'deletes', (select jsonb_object_agg(k, p_payload->'deletes'->k) from jsonb_object_keys(coalesce(p_payload->'deletes', '{}'::jsonb)) k),
+    'stageChanges', v_changes));
   return v_res || jsonb_build_object('ok', true);
 end $$;
 
@@ -373,6 +405,13 @@ begin
           select stage into v_old from projects where id = v_item->>'id';
           if v_old is null then
             if v_item->>'stage' <> 'new_lead' or jsonb_typeof(v_item->'booking') <> 'object' then raise exception 'FORBIDDEN: Website bookings start as New Lead.' using errcode = '42501'; end if;
+            -- two events may share a day, but not a venue
+            if coalesce(trim(v_item->'booking'->>'address'), '') <> '' and exists (
+                 select 1 from projects pr left join bookings bk on bk.parent_id = pr.id
+                 where pr.event_date::text = v_item->>'eventDate' and pr.stage not in ('rejected', 'cancelled', 'lost')
+                   and lower(trim(coalesce(bk.address, ''))) = lower(trim(v_item->'booking'->>'address'))) then
+              raise exception 'CONFLICT: That venue is already booked for this date. Please choose another date or venue.' using errcode = '23505';
+            end if;
           else
             if not exists (select 1 from bookings where parent_id = v_item->>'id') then raise exception 'FORBIDDEN: The website can only update its own bookings.' using errcode = '42501'; end if;
             if v_old is distinct from v_item->>'stage' then raise exception 'FORBIDDEN: Customers cannot change the booking stage.' using errcode = '42501'; end if;
@@ -455,9 +494,13 @@ create or replace function api_health() returns jsonb language sql stable securi
     'tables', (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'),
     'projects', (select count(*) from projects), 'users', (select count(*) from users), 'lastChange', (select max(at) from api_log where action in ('sync', 'public_sync', 'reset', 'seed')))
 $$;
-create or replace function api_log_recent(p_limit int default 30) returns jsonb language sql stable security definer set search_path = public, extensions as $$
-  select coalesce(jsonb_agg(to_jsonb(l) order by l.id desc), '[]'::jsonb) from (select * from api_log order by id desc limit least(p_limit, 200)) l
-$$;
+create or replace function api_log_for(p_limit int, p_token text) returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
+begin
+  if not exists (select 1 from user_roles r where r.parent_id = _session_user(p_token) and r.role = 'admin') then raise exception 'FORBIDDEN: Only an admin can read the audit log.' using errcode = '42501'; end if;
+  return (select coalesce(jsonb_agg(to_jsonb(l) order by l.id desc), '[]'::jsonb) from (select * from api_log order by id desc limit least(p_limit, 200)) l);
+end $$;
+create or replace function api_log_recent(p_limit int default 30) returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
+begin raise exception 'FORBIDDEN: Only an admin can read the audit log.' using errcode = '42501'; end $$;
 
 -- ================= access: tables closed, only api_* functions callable =================
 do $$ begin
@@ -465,8 +508,8 @@ do $$ begin
     execute 'revoke all on all tables in schema public from anon, authenticated';
     execute 'revoke all on all sequences in schema public from anon, authenticated';
     execute 'revoke execute on all functions in schema public from public, anon, authenticated';
-    execute 'grant execute on function api_login(text, text), api_logout(text), api_me(text), api_bootstrap(), api_collection(text), api_sync(text, jsonb), api_public_sync(jsonb),
-             api_reset(text, jsonb), api_db_tables(), api_db_rows(text, int, int), api_health(), api_log_recent(int) to anon, authenticated';
+    execute 'grant execute on function api_login(text, text), api_logout(text), api_me(text), api_bootstrap(), api_bootstrap_for(text), api_collection(text), api_collection_for(text, text), api_sync(text, jsonb), api_public_sync(jsonb),
+             api_reset(text, jsonb), api_db_tables(), api_db_rows(text, int, int), api_health(), api_log_recent(int), api_log_for(int, text) to anon, authenticated';
   end if;
 end $$;
 
