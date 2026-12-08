@@ -6,7 +6,7 @@ Three tiers:
 |---|---|---|
 | Front-end | `tables-erp.html` (served at `/`) | The ERP and the customer booking website |
 | Back-end API | `tables-api.ts` (served at `/api`) | REST endpoints; calls the PostgreSQL functions |
-| Database | PostgreSQL 17 (Lovable Cloud / Supabase) | 43 tables, 37 foreign keys, row-level security; logic in `api_*` functions |
+| Database | PostgreSQL 17 (Supabase) | 44 tables, 37 foreign keys, row-level security; logic in `api_*` functions |
 
 ## Database
 - `sql/01_schema.sql` — tables, foreign keys (deferrable, checked at commit), indexes, row-level security, write rules.
@@ -19,3 +19,8 @@ Three tiers:
 
 ## Local development
 `node --experimental-strip-types server.mjs` runs the same API on PGlite (PostgreSQL in WebAssembly) with the demo data in `seed/demo-data.json`.
+
+## Production server and tests
+- `server-supabase.mjs` serves the app and `/api` on any Node 22.6+ host, using a Supabase project (see `../DEPLOYMENT.md`).
+- `npm test` runs 78 database/API checks; `tests/http_stress.mjs` and `tests/e2e_ui.py` test a running server (API behaviour, concurrency, every screen as every user).
+- `sql/03_readonly_role.sql` creates a read-only reviewer login; `sql/04_demo_data.sql` loads the demo data.

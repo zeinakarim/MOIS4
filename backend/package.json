@@ -1,0 +1,16 @@
+{
+  "name": "tables-erp-backend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tables ERP back end: PostgreSQL schema + API functions, REST layer, tests",
+  "engines": { "node": ">=22.6" },
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types --no-warnings server-supabase.mjs",
+    "start:local": "node --experimental-strip-types --no-warnings server.mjs",
+    "test": "node --experimental-strip-types --no-warnings tests/api_tests.mjs",
+    "test:ui": "python3 -I tests/e2e_ui.py http://localhost:8787",
+    "test:http": "node tests/http_stress.mjs http://localhost:8787"
+  },
+  "devDependencies": { "@electric-sql/pglite": "^0.6.1" }
+}
