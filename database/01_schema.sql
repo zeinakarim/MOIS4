@@ -944,4 +944,9 @@ insert into api_write_rules (collection, table_name, roles, note) values
 
 update api_write_rules set note = 'Stage changes: only an admin, Finance (→ Quotation) or a designer with the Approve-events grant (→ Event Approved / Rejected / Quotation).' where collection = 'projects';
 
+-- Data-validity checks (the database refuses nonsense even if a client sends it)
+alter table projects add constraint projects_stage_valid check (stage in ('new_lead','lead_approved','requirements','venue_visit','quotation','approved','won','closed','rejected','lost','cancelled'));
+alter table payments add constraint payments_amount_nonnegative check (amount is null or amount >= 0);
+alter table expenses add constraint expenses_amount_nonnegative check (amount is null or amount >= 0);
+
 update api_write_rules set note = 'Company settings (policy and pricing).' where collection = '_settings';

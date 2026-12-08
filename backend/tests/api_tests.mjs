@@ -81,6 +81,12 @@ allowed('website creates a new booking', await call('select api_public_sync($1) 
 check('new booking exists as new_lead', (await call("select stage r from projects where id='pNew'")).v === 'new_lead');
 allowed('website confirms a site visit on its own booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, booking: { ...salma.booking, siteVisit: { date: '2026-12-10', time: '11:00', status: 'confirmed' } } }] } }]));
 
+// ---- data validity (found by an independent audit)
+denied('negative payment amount refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { payments: [{ ...seed.payments[0], amount: -5000 }] } }]), 'payments_amount_nonnegative');
+denied('negative expense amount refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { expenses: [{ ...seed.expenses[0], amount: -1 }] } }]), 'expenses_amount_nonnegative');
+denied('invalid project stage refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { projects: [{ ...p1, stage: 'nonsense' }] } }]), 'projects_stage_valid');
+denied('finance cannot approve an event', await call('select api_sync($1,$2) r', [tok.finance, { upserts: { projects: [{ ...seed.projects.find(p => p.stage === 'quotation'), stage: 'approved' }] } }]), 'FORBIDDEN');
+
 // ---- database browser
 const tables = (await call('select api_db_tables() r')).v;
 check('db browser lists 44 tables (no sessions)', tables.length === 43 || tables.length === 44, String(tables.length));

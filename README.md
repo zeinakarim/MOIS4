@@ -27,7 +27,7 @@ Front end (frontend/)  ──►  Back end API (backend/)  ──►  Database (
 |---|---|---|
 | **Front end** | The ERP (18 screens, 9 roles) and the customer booking site, in one file. Published on Lovable. | [`frontend/`](frontend) |
 | **Back end** | TypeScript API: sign-in, role permissions, saving. Lovable server routes call the database. | [`backend/`](backend) |
-| **Database** | 44 tables, 37 foreign keys, row-level security. Business rules live in 12 `api_*` functions. Hosted on Supabase, separate from the app. | [`database/`](database) |
+| **Database** | 44 tables (the browser lists 43; the sessions table is hidden), 37 foreign keys, validity checks, row-level security. Business rules live in 12 `api_*` functions. Hosted on Supabase, separate from the app. | [`database/`](database) |
 
 ```
 frontend/tables-erp.html     the whole front end
