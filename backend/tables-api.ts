@@ -50,7 +50,7 @@ export async function handleApi(req: Request, rpc: Rpc): Promise<Response> {
   try {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (req.method === 'GET') {
-      if (seg.length === 0) return html(indexPage(origin, (await rpc('api_health')) as any, (await rpc('api_log_recent', { p_limit: 12 })) as any[]));
+      if (seg.length === 0) return html(indexPage(origin, (await rpc('api_health')) as any, []));
       if (seg[0] === 'health') return json(await rpc('api_health'));
       if (seg[0] === 'bootstrap') return json(await rpc('api_bootstrap_for', { p_token: bearer(req) }));
       if (seg[0] === 'me') return json(await rpc('api_me', { p_token: bearer(req) }));
