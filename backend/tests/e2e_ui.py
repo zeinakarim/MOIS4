@@ -67,13 +67,13 @@ def run():
         if pub.get('employees') or pub.get('expenses') or pub.get('suppliers') or pub.get('payslips'): problems.append('[public] staff data is visible without signing in')
         if len(pub.get('customers', [])) > 3: problems.append('[public] too many customers visible without signing in')
         pages = ['#/c', '#/c/packages', '#/c/how', '#/c/past', '#/c/bookings']
-        pk = (pub.get('packages') or [{}])[0].get('id')
-        if pk: pages += ['#/c/date/' + pk, '#/c/details/' + pk]
+        th = (pub.get('themes') or [{}])[0].get('id')
+        if th: pages += ['#/c/date/' + th, '#/c/details']
         for h in pages:
             page.goto(APP + h, wait_until='networkidle'); page.wait_for_timeout(500)
             t = page.inner_text('body')
             if len(t) < 100 or BAD_TEXT.search(t): problems.append(f'[public] {h} looks broken')
-        if page.evaluate('DB.packages.length') == 0: problems.append('[public] no packages loaded on the customer website')
+        if page.evaluate('DB.themes.filter(t => t.seatPrice > 0 && t.metrePrice > 0).length') == 0: problems.append('[public] no priced themes on the customer website')
         problems.extend(errs); ctx.close()
         browser.close()
 

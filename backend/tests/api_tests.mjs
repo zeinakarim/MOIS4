@@ -95,6 +95,15 @@ denied('website cannot delete', await call('select api_public_sync($1) r', [{ de
 denied('website cannot touch expenses', await call('select api_public_sync($1) r', [{ upserts: { expenses: [seed.expenses[0]] } }]), 'cannot change expenses');
 denied('website cannot touch users', await call('select api_public_sync($1) r', [{ upserts: { users: [seed.users[0]] } }]), 'cannot change users');
 denied('website booking must start as new lead', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, id: 'pBad', code: 'TBL-B', stage: 'won' }] } }]), 'start as New Lead');
+{ const t1 = seed.themes.find(t => t.id === 't1'), f = seed.pricing.eventFactors.wedding, ok = Math.round((60 * t1.seatPrice + 25 * t1.metrePrice) * f);
+  const priced = (id, price) => ({ upserts: { projects: [{ ...salma, id, code: 'TBL-P-' + id, title: 'Priced', stage: 'new_lead', themeId: 't1', guestCount: 60, perimeterMetres: 25, eventDate: '2027-02-14', booking: { ...salma.booking, eventType: 'wedding', metres: 25, quotedPrice: price, address: 'Price test villa ' + id, messages: [] } }] } });
+  check('themes carry a price per seat and per metre', seed.themes.every(t => t.seatPrice > 0 && t.metrePrice > 0));
+  denied('website price below the theme rates is refused', await call('select api_public_sync($1) r', [priced('pCheap', ok - 5000)]), 'price does not match');
+  allowed('website price = (guests × seat + metres × metre) × event multiplier', await call('select api_public_sync($1) r', [priced('pPriced', ok)]));
+  const row = (await db.query("select price_per_seat, price_per_metre from themes where id = 't1'")).rows[0] || {};
+  check('theme rates are real columns in PostgreSQL', +row.price_per_seat === t1.seatPrice && +row.price_per_metre === t1.metrePrice);
+  const bk = (await db.query("select event_type, quoted_price from bookings where parent_id = 'pPriced'")).rows[0] || {};
+  check('booking stores event type and quoted price', bk.event_type === 'wedding' && +bk.quoted_price === ok); }
 allowed('website creates a new booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, id: 'pNew', code: 'TBL-2026-09999', title: 'Test booking', stage: 'new_lead', booking: { ...salma.booking, address: 'Unique test venue 1, Heliopolis', messages: [] } }] } }]));
 check('new booking exists as new_lead', (await call("select stage r from projects where id='pNew'")).v === 'new_lead');
 allowed('website confirms a site visit on its own booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, booking: { ...salma.booking, siteVisit: { date: '2026-12-10', time: '11:00', status: 'confirmed' } } }] } }]));

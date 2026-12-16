@@ -100,7 +100,9 @@ create table themes (
   color_2 text,
   cover_image jsonb,
   photos jsonb,
-  created_at timestamptz
+  created_at timestamptz,
+  price_per_seat numeric,
+  price_per_metre numeric
 );
 
 create table theme_requirements (
@@ -326,6 +328,9 @@ create table bookings (
   area text,
   access_notes text,
   budget_band text,
+  event_type text,
+  metres numeric,
+  quoted_price numeric,
   extra_notes text,
   inspiration_photos jsonb,
   designer_id text,
@@ -765,7 +770,7 @@ comment on table suppliers is 'Production contacts: carpenters, florists, printe
 
 comment on table inventory_items is 'Warehouse stock. Available = total − reserved − needs repair − out at events.';
 
-comment on table themes is 'Lookbook themes.';
+comment on table themes is 'Lookbook themes. Price per seat and per metre set the website price for every event type.';
 
 comment on table theme_requirements is 'Stock a theme needs, per chair / table / guest / metre or fixed. Drives every picking list.';
 

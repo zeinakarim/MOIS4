@@ -351,6 +351,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 @media (max-width:640px){.livebadge.off{display:none}}
 .pkc.custom .pkf{flex-wrap:wrap;row-gap:10px}.pkc.custom .pkf .btn{flex:1 1 100%}
 @media (max-width:640px){.top h1{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;font-size:20px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+.ptypes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ptype{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}.ptype b{font-size:15px}.ptype small{color:var(--mute);font-size:12px}.ptype:hover{border-color:var(--gold)}.ptype.on{border-color:var(--dark);background:var(--dark);color:#fff}.ptype.on small{color:#d9d2c6}
+.pform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.pform label.f{margin:0}.pform em{display:block;margin-top:4px;font-style:normal}
+.pkc.over{opacity:.62}.pkimg .badge.ok{background:#e4efe0;color:#3d6b35}.pkimg .badge.bad{background:#f7e6e3;color:#a2453b}.qline{margin:4px 0 0}.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:820px){.ptypes,.pform,.row4{grid-template-columns:1fr 1fr}}
 /* Customer site: match the staff screens' scale on laptops and desktops */
 @media (min-width:821px){.cp{zoom:.82;min-height:calc(100vh / .82)}.cphero{margin-left:calc(50% - 50vw / .82);margin-right:calc(50% - 50vw / .82);padding-left:max(44px,calc(50vw / .82 - 50% + 44px));padding-right:max(44px,calc(50vw / .82 - 50% + 44px))}}
 </style></head>
@@ -470,24 +474,24 @@ function seed() {
     unitCost: r[10], maintenanceCost: r[11], supplier: '', purchaseDate: '', photoName: '', image: null }));
 
   const themes = [
-    { id: 't1', name: 'Royal Gold Wedding', subtitle: 'Gold chiavari, ivory linen, candlelight', c1: '#f4ebdb', c2: '#a8793a', categoryIds: ['wedding', 'engagement'],
+    { id: 't1', seatPrice: 380, metrePrice: 450, name: 'Royal Gold', subtitle: 'Gold chiavari, ivory linen, candlelight', c1: '#f4ebdb', c2: '#a8793a', categoryIds: ['wedding', 'engagement'],
       requirements: [{ itemId: 'w4', basis: 'per chair', qty: 1 }, { itemId: 'w5', basis: 'per table', qty: 1 }, { itemId: 'w8', basis: 'per table', qty: 1 },
         { itemId: 'w29', basis: 'per guest', qty: 1 }, { itemId: 'w11', basis: 'per guest', qty: 1 }, { itemId: 'w12', basis: 'per guest', qty: 2 },
         { itemId: 'w13', basis: 'per guest', qty: 1 }, { itemId: 'w14', basis: 'per table', qty: 3 }, { itemId: 'w15', basis: 'per table', qty: 1 },
         { itemId: 'w16', basis: 'per metre', qty: 0.2 }, { itemId: 'w20', basis: 'fixed', qty: 2 }] },
-    { id: 't2', name: 'Fresh Summer Garden', subtitle: 'Kane chairs, sage runners, greenery', c1: '#e3eadc', c2: '#6f8a62', categoryIds: ['engagement', 'wedding', 'birthday'],
+    { id: 't2', seatPrice: 300, metrePrice: 350, name: 'Fresh Summer Garden', subtitle: 'Kane chairs, sage runners, greenery', c1: '#e3eadc', c2: '#6f8a62', categoryIds: ['engagement', 'wedding', 'birthday'],
       requirements: [{ itemId: 'w2', basis: 'per chair', qty: 1 }, { itemId: 'w6', basis: 'per table', qty: 1 }, { itemId: 'w9', basis: 'per table', qty: 1 },
         { itemId: 'w11', basis: 'per guest', qty: 1 }, { itemId: 'w12', basis: 'per guest', qty: 2 }, { itemId: 'w13', basis: 'per guest', qty: 1 },
         { itemId: 'w14', basis: 'per table', qty: 3 }, { itemId: 'w16', basis: 'per metre', qty: 0.2 }, { itemId: 'w18', basis: 'fixed', qty: 1 },
         { itemId: 'w28', basis: 'per table', qty: 2 }] },
-    { id: 't3', name: 'Elegant Corporate', subtitle: 'Clean lines, table numbers, welcome signs', c1: '#e5e9ea', c2: '#6f8792', categoryIds: ['corporate', 'graduation'],
+    { id: 't3', seatPrice: 260, metrePrice: 300, name: 'Clean Modern', subtitle: 'Clean lines, table numbers, welcome signs', c1: '#e5e9ea', c2: '#6f8792', categoryIds: ['corporate', 'graduation'],
       requirements: [{ itemId: 'w1', basis: 'per chair', qty: 1 }, { itemId: 'w5', basis: 'per table', qty: 1 }, { itemId: 'w8', basis: 'per table', qty: 1 },
         { itemId: 'w24', basis: 'per table', qty: 1 }, { itemId: 'w23', basis: 'fixed', qty: 2 }, { itemId: 'w12', basis: 'per guest', qty: 1 },
         { itemId: 'w30', basis: 'per guest', qty: 1 }] },
-    { id: 't4', name: 'Cloud Nine Baby Shower', subtitle: 'Soft lounge, cloud backdrop, balloons', c1: '#eef0f6', c2: '#8f9bb8', categoryIds: ['baby_shower'],
+    { id: 't4', seatPrice: 240, metrePrice: 280, name: 'Cloud Nine', subtitle: 'Soft lounge, cloud backdrop, balloons', c1: '#eef0f6', c2: '#8f9bb8', categoryIds: ['baby_shower'],
       requirements: [{ itemId: 'w21', basis: 'fixed', qty: 2 }, { itemId: 'w22', basis: 'per chair', qty: 1 }, { itemId: 'w7', basis: 'per table', qty: 1 },
         { itemId: 'w27', basis: 'fixed', qty: 1 }, { itemId: 'w26', basis: 'per guest', qty: 10 }, { itemId: 'w30', basis: 'per guest', qty: 1 }] },
-    { id: 't5', name: 'Retro Neon Birthday', subtitle: 'Neon, fairy lights, poufs', c1: '#ece7f0', c2: '#7f6f98', categoryIds: ['birthday'],
+    { id: 't5', seatPrice: 220, metrePrice: 260, name: 'Retro Neon', subtitle: 'Neon, fairy lights, poufs', c1: '#ece7f0', c2: '#7f6f98', categoryIds: ['birthday'],
       requirements: [{ itemId: 'w25', basis: 'fixed', qty: 1 }, { itemId: 'w17', basis: 'fixed', qty: 2 }, { itemId: 'w7', basis: 'per table', qty: 1 },
         { itemId: 'w22', basis: 'per chair', qty: 1 }, { itemId: 'w26', basis: 'per guest', qty: 5 }] }
   ].map(t => Object.assign({ cover: null, photos: [], createdAt: Date.now() - 90 * DAY }, t));
@@ -669,7 +673,7 @@ function seed() {
     users, customers, projects, quotations, designs, themes, productionRequests, suppliers, chains, inventory, packages, repairs: [],
     dispatches, expenses, employees, payslips, messages, notifications: [], resources, standardCosts, stockMovements: [], payments, ratings,
     config: { noticePeriodHours: 48, siteVisitThreshold: 50, warehouseLeadName: 'Ahmed Sherif', targetMarginPct: 35, depositPercent: 20, poorRatingThreshold: 2 },
-    pricing: { costPerSqm: 120, monthlyOverheads: 22750, avgEventsPerMonth: 12 },
+    pricing: { costPerSqm: 120, monthlyOverheads: 22750, avgEventsPerMonth: 12, eventFactors: { wedding: 1.4, engagement: 1.2, birthday: 1, anniversary: 1.1, family_dinner: 0.9, baby_shower: 1, graduation: 1, corporate: 1.25 } },
     meta: { createdAt: Date.now(), version: 2 }
   });
 }
@@ -2166,7 +2170,10 @@ VIEWS.settings = () => {
     <div class="panel"><h3>Users, roles and grants</h3><p class="small mute">Each person has one or more roles. Grants add a single right: <b>Pipeline edit</b> (move projects) and <b>Approve events</b>.</p><div class="tscroll"><table><thead><tr><th>User</th><th>Username</th>${Object.keys(ROLES).map(r => `<th>${h(ROLES[r].label)}</th>`).join('')}<th>Pipeline edit</th><th>Approve events</th><th>Pipeline view</th></tr></thead><tbody>${DB.users.map(u => `<tr><td><b>${h(u.name)}</b></td><td>${h(u.username)}</td>${Object.keys(ROLES).map(r => `<td><input type="checkbox" data-ur="${u.id}" data-r="${r}" ${u.roles.includes(r) ? 'checked' : ''} aria-label="${h(ROLES[r].label)}"></td>`).join('')}
       <td><input type="checkbox" data-ug="${u.id}" data-g="pipelineEdit" ${u.grants.pipelineEdit ? 'checked' : ''}></td><td><input type="checkbox" data-ug="${u.id}" data-g="approveEvents" ${u.grants.approveEvents ? 'checked' : ''}></td><td><input type="checkbox" data-ug="${u.id}" data-g="pipelineView" ${u.grants.pipelineView ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div>
       <p class="tiny mute">Pipeline edit applies to admins; Approve events and Pipeline view can be given to the designer.</p></div>
-    <div class="grid2b"><div class="panel"><h3>Packages</h3>${DB.packages.map(pk => `<div class="ln"><span><b>${h(pk.name)}</b> · ${pk.public ? `Website · from ${money(pk.fromPrice)} · up to ${pk.maxGuests} guests` : pk.items.map(i => i.qty + ' × ' + h((Q.item(i.itemId) || {}).name)).join(', ')}</span>${pk.public ? '<span class="chip c-info">Website</span>' : ''}</div>`).join('')}<p class="small mute">Website packages are what customers book on the <a href="#/c" target="_blank">booking site ↗</a>; the others are as-is templates.</p></div>
+    <div class="grid2b"><div class="panel"><h3>Website prices</h3><p class="small mute">Price = (guests × price per seat + metres × price per metre) × event-type multiplier. Customers see it for every theme on the <a href="#/c" target="_blank">booking site ↗</a>.</p>
+      <table><thead><tr><th>Theme</th><th class="num">Per seat (EGP)</th><th class="num">Per metre (EGP)</th></tr></thead><tbody>${DB.themes.map(th => `<tr><td><b>${h(th.name)}</b></td><td class="num"><input type="number" min="0" data-rate="seat" data-id="${th.id}" value="${+th.seatPrice || 0}" style="width:100px"></td><td class="num"><input type="number" min="0" data-rate="metre" data-id="${th.id}" value="${+th.metrePrice || 0}" style="width:100px"></td></tr>`).join('')}</tbody></table>
+      <p class="ey" style="margin:14px 0 6px">Event-type multipliers</p><div class="row4">${PORTAL_TYPES.map(([id, l]) => `<label class="f"><span>${l}</span><input type="number" min="0.1" step="0.05" data-fac="${id}" value="${eventFactor(id)}"></label>`).join('')}</div>
+      <button class="btn b1" data-act="saveRates">Save website prices</button></div>
     ${systemPanel()}<div class="panel"><h3>Demo data</h3><p class="small">${API.on ? 'Everything is stored in the shared PostgreSQL database. Reset reloads the original demo events, stock and users for everyone, with dates set relative to today.' : 'Everything is stored in this browser. Reset brings back the original demo events, stock and users.'}</p><button class="btn bd" data-act="resetDemo">Reset demo data</button> <button class="btn" data-act="present">Presentation mode</button></div></div>`;
 };
 VIEWS.settings_after = () => {
@@ -2178,6 +2185,10 @@ ACT.saveSettings = () => { const n = id => num(id); const c = DB.config, pr = DB
   if (Object.values(vals).some(v => v === null || v < 0) || vals.ae < 1) { toast('Check the numbers — none may be empty or negative, and events per month must be at least 1.'); return; }
   Object.assign(c, { noticePeriodHours: vals.np, siteVisitThreshold: vals.sv, targetMarginPct: vals.tm, depositPercent: vals.dp, poorRatingThreshold: vals.pr, warehouseLeadName: val('s_wl') }); Object.assign(pr, { costPerSqm: vals.cs, monthlyOverheads: vals.mo, avgEventsPerMonth: vals.ae });
   saveDB(); router(); toast('Settings saved — quotes recalculate with the new values.'); };
+ACT.saveRates = () => { const seats = $$('[data-rate]'), facs = $$('[data-fac]');
+  if (seats.some(i => i.value === '' || +i.value < 0) || facs.some(i => !(+i.value > 0))) { toast('Rates must be 0 or more and multipliers above 0.'); return; }
+  seats.forEach(i => { const th = Q.theme(i.dataset.id); if (th) th[i.dataset.rate === 'seat' ? 'seatPrice' : 'metrePrice'] = +i.value; });
+  DB.pricing.eventFactors = Object.fromEntries(facs.map(i => [i.dataset.fac, +i.value])); saveDB(); router(); toast('Website prices saved — customers see them right away.'); };
 ACT.resetDemo = () => confirmDlg(API.on ? 'Reset the shared database to the original demo data? Everyone’s changes will be lost.' : 'Reset all demo data? Your changes in this browser will be lost.', 'Reset', async () => { if (API.on) { toast('Resetting the database…'); try { await apiReset(); router(); toast('Demo data reset in PostgreSQL.'); } catch (e) { toast('Reset failed: ' + e.message); } return; } resetDB(); ME = DB.users.find(u => u.id === ME.id) || DB.users[0]; router(); toast('Demo data reset.'); });
 ACT.present = () => { PRESENT = true; const b = document.createElement('button'); b.id = 'exitPresent'; b.className = 'btn'; b.textContent = 'Exit presentation'; b.onclick = () => { PRESENT = false; b.remove(); router(); }; document.body.appendChild(b); go('#/dashboard'); };
 
@@ -2435,11 +2446,11 @@ function vKeeper() {
 })();
 
 /* ===================== CUSTOMER WEBSITE (matches the team's 7 customer mockups) ===================== */
-const LS_PORTAL = 'tables_portal_draft', LS_SAVED = 'tables_portal_saved';
+const LS_PORTAL = 'tables_portal_draft2', LS_SAVED = 'tables_portal_saved';
 let PS = null, HOLD_T = null;
 function psLoad() { if (PS) return PS; try { PS = JSON.parse(LS.get(LS_PORTAL) || 'null'); } catch (e) { PS = null; } PS = PS || { f: { types: [], styles: [], spaces: [], min: 8000, max: 30000, guests: '' }, tab: 'packages', q: '' }; PS.f = PS.f || { types: [], styles: [], spaces: [], min: 8000, max: 30000, guests: '' }; return PS; }
 function psSave() { LS.set(LS_PORTAL, JSON.stringify(PS)); }
-function saved() { try { return JSON.parse(LS.get(LS_SAVED) || '["pkg_gh"]'); } catch (e) { return []; } }
+function saved() { try { return JSON.parse(LS.get(LS_SAVED) || '[]'); } catch (e) { return []; } }
 function pkgOf(id) { return DB.packages.find(p => p.id === id); }
 function designer() { return DB.users.find(u => u.username === 'nour') || DB.users.find(u => u.roles.includes('designer')); }
 const PHOTOS = ['pk1','pk2','pk3','pkg_og','pkg_ib','pkg_br','pkg_ls','pkg_gh','pkg_lm','pkg_ca','pkg_sf','pkg_cn','pkg_cg','pkg_rb','t5'];
@@ -2447,7 +2458,20 @@ const THEME_PHOTO = { t1: 'pk1', t2: 'pkg_og', t3: 'pk3', t4: 'pkg_cn', t5: 't5'
 function photoUrl(id) { return PHOTOS.includes(id) ? `photos/${id}.jpg` : ''; }
 function bgPhoto(u, c1, c2, deg) { return `background:${u ? `url(${u}) center/cover no-repeat,` : ''}linear-gradient(${deg || 140}deg,${c1},${c2})`; }
 function thBg(th, deg) { return th ? bgPhoto(th.cover || photoUrl(THEME_PHOTO[th.id]), th.c1, th.c2, deg) : bgPhoto('', '#efe8dd', '#c9b38f', deg); }
-function grad(p) { return bgPhoto(p && !p.custom ? photoUrl(p.id) : '', p.c1, p.c2); }
+function grad(p) { return bgPhoto(p && !p.custom ? (p.photo || photoUrl(p.id)) : '', p.c1, p.c2); }
+/* ---------- website pricing: theme rates × event-type multiplier ---------- */
+const SPACE_METRES = { Garden: 40, Rooftop: 30, 'Living room': 20, Balcony: 12 };
+function typeLabel(id) { const x = PORTAL_TYPES.find(y => y[0] === id); return x ? x[1] : cap(String(id || '').replace(/_/g, ' ')); }
+function eventFactor(type) { const f = +((DB.pricing.eventFactors || {})[type]); return f > 0 ? f : 1; }
+function quoteFor(th, pl) { const seat = +th.seatPrice || 0, metre = +th.metrePrice || 0, g = Math.max(0, +pl.guests || 0), m = Math.max(0, +pl.metres || 0), f = eventFactor(pl.type);
+  return { seat, metre, guests: g, metres: m, factor: f, base: g * seat + m * metre, total: Math.round((g * seat + m * metre) * f) }; }
+function quoteLine(q, type) { return `${q.guests} seats × ${money(q.seat)} + ${q.metres} m × ${money(q.metre)}${q.factor !== 1 ? ` · × ${q.factor} for ${typeLabel(type).toLowerCase()}` : ''}`; }
+function planOf() { psLoad(); PS.plan = PS.plan || { type: '', guests: 40, space: 'Garden', metres: SPACE_METRES.Garden, budget: '' }; return PS.plan; }
+function themePhoto(th) { return th ? th.cover || photoUrl(THEME_PHOTO[th.id]) : ''; }
+function planPkg() { const pl = planOf(), th = Q.theme(PS.theme); if (!th || !pl.type) return null; const q = quoteFor(th, pl);
+  return { id: 'th_' + th.id, themeId: th.id, name: `${typeLabel(pl.type)} · ${th.name}`, style: th.name, space: pl.space, maxGuests: 2000, fromPrice: q.total, eventType: pl.type, c1: th.c1, c2: th.c2, photo: themePhoto(th), quote: q }; }
+function bkPkg(p) { const b = p.booking || {}, pk = b.packageId && pkgOf(b.packageId); if (pk) return pk; const th = Q.theme(p.themeId) || { name: 'Custom design', c1: '#efe8dd', c2: '#c9b38f' };
+  return { id: '', themeId: p.themeId, name: `${typeLabel(b.eventType || p.categoryId)} · ${th.name}`, style: th.name, fromPrice: b.quotedPrice || null, custom: !b.quotedPrice, c1: th.c1, c2: th.c2, photo: themePhoto(th) }; }
 function pHash() { return (location.hash || '').replace(/^#\/c\/?/, '').split('/').map(decodeURIComponent); }
 function cgo(h_) { location.hash = '#/c/' + h_; }
 const dLong = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -2457,11 +2481,11 @@ function t12r(hm, mins) { const [H, M] = hm.split(':').map(Number); const e = H 
 
 function cpShell(active, body, opts) {
   opts = opts || {}; const me = opts.customer;
-  return `<div class="cp"><header class="cph"><a class="cpb" href="#/c"><i>✦</i><b>Tables</b></a><nav>${[['explore', 'Explore', '#/c'], ['packages', 'Packages', '#/c/packages'], ['past', 'Past events', '#/c/past'], ['how', 'How it works', '#/c/how']].map(n => `<a href="${n[2]}" class="${active === n[0] ? 'on' : ''}">${n[1]}</a>`).join('')}</nav><span class="grow"></span>
+  return `<div class="cp"><header class="cph"><a class="cpb" href="#/c"><i>✦</i><b>Tables</b></a><nav>${[['explore', 'Explore', '#/c'], ['packages', 'Themes & prices', '#/c/packages'], ['past', 'Past events', '#/c/past'], ['how', 'How it works', '#/c/how']].map(n => `<a href="${n[2]}" class="${active === n[0] ? 'on' : ''}">${n[1]}</a>`).join('')}</nav><span class="grow"></span>
     ${me ? `<span class="bell" aria-label="Notifications">🔔</span><span class="cpn">${h(me.name)}</span>` : `<a class="cpl" href="#/c/bookings">My bookings</a>`}<span class="cpav">${h(me ? me.name.split(' ').map(x => x[0]).slice(0, 2).join('') : 'SA')}</span></header>
     ${opts.step ? cpSteps(opts.step) : ''}<main class="cpm ${opts.wide ? 'wide' : ''}">${body}</main><footer class="cpf">Tables · event styling at home · <a href="#/dashboard">Staff sign-in</a></footer></div>`;
 }
-function cpSteps(n) { return `<div class="cps">${['Choose package', 'Pick a date', 'Event details', 'Designer meeting', 'Confirm'].map((s, i) => `${i ? `<span class="ln2 ${i < n ? 'on' : ''}"></span>` : ''}<span class="st ${i + 1 < n ? 'done' : i + 1 === n ? 'cur' : ''}"><i>${i + 1 < n ? '✓' : i + 1}</i>${s}</span>`).join('')}</div>`; }
+function cpSteps(n) { return `<div class="cps">${['Event & theme', 'Pick a date', 'Event details', 'Designer meeting', 'Confirm'].map((s, i) => `${i ? `<span class="ln2 ${i < n ? 'on' : ''}"></span>` : ''}<span class="st ${i + 1 < n ? 'done' : i + 1 === n ? 'cur' : ''}"><i>${i + 1 < n ? '✓' : i + 1}</i>${s}</span>`).join('')}</div>`; }
 function holdBox(compact) {
   const d = PS.date; if (!d) return '';
   return `<div class="hold" id="holdBox"><span>⏱</span><div>${compact ? 'Date held for you' : `We're holding <b>${dShort(d).replace(',', '')}</b> for you<small>Finish your details before the timer runs out</small>`}</div><b class="serif" id="holdT">15:00</b></div>`;
@@ -2469,7 +2493,7 @@ function holdBox(compact) {
 function startHold() {
   clearInterval(HOLD_T); if (!PS.date) return; if (!PS.heldAt) { PS.heldAt = Date.now(); psSave(); }
   const tick = () => { const left = Math.max(0, 15 * 60e3 - (Date.now() - PS.heldAt)); const el = $('#holdT'); if (el) el.textContent = `${String(Math.floor(left / 60e3)).padStart(2, '0')}:${String(Math.floor(left / 1e3) % 60).padStart(2, '0')}`;
-    if (!left) { clearInterval(HOLD_T); PS.date = null; PS.heldAt = null; psSave(); toast('Your 15-minute hold ran out, so the date was released. Pick it again to continue.'); cgo('date/' + (PS.pkg || 'pkg_og')); } };
+    if (!left) { clearInterval(HOLD_T); PS.date = null; PS.heldAt = null; psSave(); toast('Your 15-minute hold ran out, so the date was released. Pick it again to continue.'); cgo('date/' + (PS.theme || '')); } };
   tick(); HOLD_T = setInterval(tick, 1000);
 }
 
@@ -2497,31 +2521,36 @@ function pkgMatches(p, f, q) {
   if (q && !(p.name + ' ' + p.style + ' ' + p.space).toLowerCase().includes(q.toLowerCase())) return false; return true;
 }
 function cpExplore(active) {
-  const f = PS.f, pk = DB.packages.filter(p => p.public), sv = saved();
-  const list = pk.filter(p => pkgMatches(p, f, PS.q)).sort((a, b) => a.custom ? 1 : b.custom ? -1 : PS.sort === 'low' ? a.fromPrice - b.fromPrice : PS.sort === 'high' ? b.fromPrice - a.fromPrice : (b.badge === 'Most booked') - (a.badge === 'Most booked'));
+  const pl = planOf(), sv = saved();
   const past = DB.projects.filter(p => p.stage === 'closed').slice(-30);
-  const cnt = t_ => DB.projects.filter(p => p.stage === 'closed' && (p.categoryId === t_ || (t_ === 'family_dinner' && p.categoryId === 'private_party'))).length + pk.filter(p => p.eventType === t_).length;
-  const chipsActive = [...f.types.map(x => ['types', x, PORTAL_TYPES.find(y => y[0] === x)[1]]), ...f.styles.map(x => ['styles', x, x]), ...f.spaces.map(x => ['spaces', x, x])];
-  return cpShell(active === 'packages' ? 'packages' : 'explore', `<section class="cphero"><div><p class="ey">Step 1 · Discover</p><h1>Find the look for your celebration</h1><p class="mute">Browse our packages and real celebrations we've styled in our clients' homes. Filter by event type, theme or budget, then pick a package to check dates.</p></div>
-    <form class="cpsearch" id="cpSearch"><input type="search" id="cpq" placeholder="🔍  Search themes, colours, rooms…" value="${h(PS.q || '')}"><button class="btn b1">Search</button></form></section>
-    <div class="cpgrid"><aside class="cpfil"><p class="ey2">Event type</p>${PORTAL_TYPES.map(([id, l]) => `<label class="ck"><input type="checkbox" data-f="types" value="${id}" ${f.types.includes(id) ? 'checked' : ''}> ${l}<small>${cnt(id)}</small></label>`).join('')}
-      <p class="ey2">Theme</p><div class="pills">${PORTAL_STYLES.map(s => `<button type="button" class="pill ${f.styles.includes(s) ? 'on' : ''}" data-pf="styles" data-v="${h(s)}">${s}</button>`).join('')}</div>
-      <p class="ey2">Space at home</p><div class="pills">${PORTAL_SPACES.map(s => `<button type="button" class="pill ${f.spaces.includes(s) ? 'on' : ''}" data-pf="spaces" data-v="${h(s)}">${s}</button>`).join('')}</div>
-      <p class="ey2" style="display:flex;align-items:center;justify-content:space-between">Budget (EGP)<button type="button" class="pill sm ${f.custom ? 'on' : ''}" data-cp="bcustom">${f.custom ? '✓ Custom' : 'Custom budget'}</button></p>
-      ${f.custom ? `<p class="tiny mute" style="margin:-4px 0 8px">Any amount — for big events (e.g. EGP 1,000,000+). Leave Max empty for no limit.</p>` : `<div class="rng"><label class="rl"><span>Min</span><input type="range" id="bmin" min="5000" max="40000" step="500" value="${Math.min(40000, +f.min || 5000)}" aria-label="Minimum budget"></label><label class="rl"><span>Max</span><input type="range" id="bmax" min="5000" max="40000" step="500" value="${Math.min(40000, f.max === null ? 40000 : +f.max)}" aria-label="Maximum budget"></label></div>`}
-      <div class="row2 bnum"><label><small>Min (EGP)</small><input type="number" id="bminN" value="${f.min === null ? '' : f.min}" min="0" step="${f.custom ? 1000 : 500}" placeholder="0"></label><label><small>Max (EGP)</small><input type="number" id="bmaxN" value="${f.max === null ? '' : f.max}" min="0" step="${f.custom ? 1000 : 500}" placeholder="${f.custom ? 'No limit' : '40000'}"></label></div>
-      ${f.custom ? `<div class="pills" style="margin-top:8px">${[[0, 100000, 'Up to 100k'], [100000, 500000, '100k – 500k'], [500000, 1000000, '500k – 1M'], [1000000, 2000000, '1M – 2M'], [2000000, null, '2M+']].map(x => `<button type="button" class="pill sm ${+f.min === x[0] && f.max === x[1] ? 'on' : ''}" data-cp="bquick" data-v="${x[0]}|${x[1] === null ? '' : x[1]}">${x[2]}</button>`).join('')}</div>` : ''}
-      <p class="ey2">Guest count</p><select id="gc"><option value="">Any</option>${['1-20', '20-60', '60-120'].map(g => `<option ${f.guests === g ? 'selected' : ''} value="${g}">${g.replace('-', ' – ')} guests</option>`).join('')}</select>
-      <div class="row2" style="margin-top:16px"><button class="btn" data-cp="clear">Clear</button><button class="btn b1" data-cp="apply">Apply</button></div></aside>
-    <div><div class="cpbar"><div class="seg" style="margin:0"><button class="${PS.tab !== 'past' ? 'on' : ''}" data-cp="tab" data-v="packages">Packages</button><button class="${PS.tab === 'past' ? 'on' : ''}" data-cp="tab" data-v="past">Past events</button></div>
-      ${chipsActive.map(c => `<button class="fc" data-cp="unf" data-k="${c[0]}" data-v="${h(c[1])}">${h(c[2])} ✕</button>`).join('')}<span class="grow"></span><span class="mute">${PS.tab === 'past' ? past.length + ' events' : list.length + (list.length === 1 ? ' package' : ' packages')}</span>
-      <select id="cpsort" style="width:auto"><option value="pop">Sort: Most popular</option><option value="low" ${PS.sort === 'low' ? 'selected' : ''}>Price: low to high</option><option value="high" ${PS.sort === 'high' ? 'selected' : ''}>Price: high to low</option></select></div>
-    ${PS.tab === 'past' ? `<div class="pkgs">${past.reverse().map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><span class="tag">${h(th.name)}</span><h3>${h(Q.catLabel(p.categoryId))} for ${p.guestCount}</h3><p class="mute small">${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`
-      : list.length ? `${list.length === 1 && list[0].custom ? `<div class="cpalert" style="background:var(--goldbg);border-color:var(--goldbd)"><b class="ex" style="background:var(--gold)">i</b><div><b>No ready-made package in this budget.</b><p class="mute">Large or unusual events are designed from scratch — book a custom event and your designer prepares a quotation.</p></div></div>` : ''}<div class="pkgs">${list.map(p => p.custom ? customCard(p) : `<div class="pkc"><div class="pkimg" style="${grad(p)}">${p.badge ? `<span class="badge">${h(p.badge)}</span>` : ''}<button class="heart ${sv.includes(p.id) ? 'on' : ''}" data-cp="heart" data-v="${p.id}" aria-label="Save">${sv.includes(p.id) ? '♥' : '♡'}</button></div>
-        <div class="pkb"><span class="tag ${p.style === 'Garden' ? 'g' : ''}">${h(p.style)}</span><h3>${h(p.name)}</h3><p class="mute small">${h(PORTAL_TYPES.find(x => x[0] === p.eventType)[1])} · ${h(p.space)} · Up to ${p.maxGuests} guests</p>
-        <div class="pkf"><span><b>${money(p.fromPrice)}</b> <span class="mute small">from</span></span><button class="btn b1" data-cp="pick" data-v="${p.id}">Check dates</button></div></div></div>`).join('')}</div>` : empty('No packages match', 'Try clearing a filter.')}</div></div>`, { wide: true });
+  const pastHtml = `<div class="pkgs">${past.reverse().map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><span class="tag">${h(th.name)}</span><h3>${h(Q.catLabel(p.categoryId))} for ${p.guestCount}</h3><p class="mute small">${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`;
+  const types = `<div class="ptypes">${PORTAL_TYPES.map(([id, l]) => `<button type="button" class="ptype ${pl.type === id ? 'on' : ''}" data-cp="ptype" data-v="${id}"><b>${l}</b><small>${eventFactor(id) === 1 ? 'standard rate' : '× ' + eventFactor(id) + ' rate'}</small></button>`).join('')}</div>`;
+  const form = pl.type ? `<div class="cpcard"><p class="ey">2 · Your ${h(typeLabel(pl.type).toLowerCase())}</p><form id="plF" class="pform" onsubmit="return false">
+      <label class="f"><span>Number of guests</span><input type="number" id="plG" min="1" max="5000" value="${h(pl.guests)}"></label>
+      <label class="f"><span>Where at home?</span><select id="plS">${PORTAL_SPACES.map(x => `<option ${pl.space === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label class="f"><span>Metres to decorate</span><input type="number" id="plM" min="0" max="2000" value="${h(pl.metres)}"><em class="tiny mute">Length of walls, edges and tables we style. Your designer confirms it at the site visit.</em></label>
+      <label class="f"><span>Your budget (EGP)</span><input type="number" id="plB" min="0" step="500" value="${h(pl.budget)}" placeholder="e.g. 30000"></label></form></div>` : '';
+  return cpShell(active === 'packages' ? 'packages' : 'explore', `<section class="cphero"><div><p class="ey">Step 1 · Plan</p><h1>Price your celebration</h1><p class="mute">Every event can be styled in any of our themes. Tell us what you're celebrating, how many guests and how much space, and see the price of each theme for your event.</p></div></section>
+    <div class="cpbar"><div class="seg" style="margin:0"><button class="${PS.tab !== 'past' ? 'on' : ''}" data-cp="tab" data-v="packages">Plan & prices</button><button class="${PS.tab === 'past' ? 'on' : ''}" data-cp="tab" data-v="past">Past events</button></div><span class="grow"></span>${PS.tab === 'past' ? `<span class="mute">${past.length} events</span>` : ''}</div>
+    ${PS.tab === 'past' ? pastHtml : `<div class="cpcard"><p class="ey">1 · What are you celebrating?</p>${types}</div>${form}
+    ${pl.type ? `<div class="toolbar" style="margin:22px 0 12px"><h2 class="serif" style="font-size:30px;margin:0">3 · Choose a theme</h2><span class="grow"></span><span class="mute small" id="thSum"></span></div><div class="pkgs" id="thRes">${themeCards()}</div>`
+      : `<p class="mute" style="margin-top:18px">Pick an event type to see prices.</p>`}`}`, { wide: true });
+}
+function themeCards() {
+  const pl = planOf(), sv = saved(), bud = +pl.budget || 0;
+  const rows = DB.themes.map(th => ({ th, q: quoteFor(th, pl) })).sort((a, b) => a.q.total - b.q.total);
+  const inB = rows.filter(r => !bud || r.q.total <= bud).length;
+  setTimeout(() => { const el = $('#thSum'); if (el) el.textContent = bud ? `${inB} of ${rows.length} themes within your budget` : `${rows.length} themes · add a budget to compare`; });
+  return rows.map(({ th, q }) => { const over = bud && q.total > bud;
+    return `<div class="pkc ${over ? 'over' : ''}"><div class="pkimg" style="${thBg(th)}">${bud ? `<span class="badge ${over ? 'bad' : 'ok'}">${over ? 'Over budget by ' + money(q.total - bud) : 'Within budget'}</span>` : ''}<button class="heart ${sv.includes(th.id) ? 'on' : ''}" data-cp="heart" data-v="${th.id}" aria-label="Save">${sv.includes(th.id) ? '♥' : '♡'}</button></div>
+      <div class="pkb"><span class="tag">${h(typeLabel(pl.type))}</span><h3>${h(th.name)}</h3><p class="mute small">${h(th.subtitle || '')}</p><p class="tiny mute qline">${h(quoteLine(q, pl.type))}</p>
+      <div class="pkf"><span><b>${money(q.total)}</b><small class="mute" style="display:block">estimate</small></span><button class="btn b1" data-cp="pickTheme" data-v="${th.id}" ${q.guests < 1 ? 'disabled' : ''}>Check dates</button></div></div></div>`; }).join('');
 }
 CP_AFTER.explore = CP_AFTER.packages = CP_AFTER.past = CP_AFTER[''] = () => {
+  const pl = planOf(), F = $('#plF');
+  if (F) { const upd = () => { pl.guests = Math.max(0, Math.floor(+val('plG') || 0)); pl.metres = Math.max(0, +val('plM') || 0); pl.budget = val('plB') === '' ? '' : Math.max(0, +val('plB') || 0); psSave(); const r = $('#thRes'); if (r) r.innerHTML = themeCards(); };
+    F.addEventListener('input', upd); $('#plS').onchange = () => { const old = SPACE_METRES[pl.space]; pl.space = val('plS'); if (!+val('plM') || +val('plM') === old) $('#plM').value = SPACE_METRES[pl.space]; upd(); }; }
+  if (!$('#cpq')) return;
   const f = PS.f;
   $$('[data-f]').forEach(cb => cb.onchange = () => { const k = cb.dataset.f; f[k] = cb.checked ? f[k].concat(cb.value) : f[k].filter(x => x !== cb.value); psSave(); renderPortal(); });
   const sync = (a, b) => { const lo = Math.min(+$('#bmin').value, +$('#bmax').value), hi = Math.max(+$('#bmin').value, +$('#bmax').value); $('#bminN').value = lo; $('#bmaxN').value = hi; };
@@ -2541,8 +2570,9 @@ document.addEventListener('click', e => {
   if (a === 'bquick') { const [lo, hi] = v.split('|'); f.custom = true; f.min = +lo; f.max = hi === '' ? null : +hi; psSave(); renderPortal(); }
   if (a === 'tab') { PS.tab = v; psSave(); renderPortal(); }
   if (a === 'unf') { f[b.dataset.k] = f[b.dataset.k].filter(x => x !== v); psSave(); renderPortal(); }
-  if (a === 'heart') { const s = saved(); LS.set(LS_SAVED, JSON.stringify(s.includes(v) ? s.filter(x => x !== v) : s.concat(v))); renderPortal(); }
-  if (a === 'pick') { if (PS.pkg !== v) { PS.date = null; PS.heldAt = null; } PS.pkg = v; psSave(); cgo('date/' + v); }
+  if (a === 'heart') { const s = saved(); LS.set(LS_SAVED, JSON.stringify(s.includes(v) ? s.filter(x => x !== v) : s.concat(v))); const r = $('#thRes'); if (r) r.innerHTML = themeCards(); else renderPortal(); }
+  if (a === 'ptype') { planOf().type = v; psSave(); renderPortal(); setTimeout(() => { const g = $('#plG'); if (g) g.scrollIntoView({ block: 'center' }); }); }
+  if (a === 'pickTheme') { const pl = planOf(); if (!(pl.guests >= 1)) { toast('Enter the number of guests first.'); return; } if (PS.theme !== v) { PS.date = null; PS.heldAt = null; } PS.theme = v; psSave(); cgo('date/' + v); }
   if (CP_CLICK[a]) CP_CLICK[a](b, v);
 });
 const CP_CLICK = {};
@@ -2557,7 +2587,7 @@ function dayState(d, ownPid) {
 }
 function nearestFree(d, n) { const out = []; for (let k = 1; k < 30 && out.length < n; k++) [k, -k].forEach(o => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + o); const s = ymd(x); if (out.length < n && dayState(s) === 'free' && !out.includes(s)) out.push(s); }); return out; }
 function cpDate(pkgId) {
-  const p = pkgOf(pkgId || PS.pkg); if (!p) return cpExplore('explore'); PS.pkg = p.id;
+  if (pkgId && Q.theme(pkgId)) PS.theme = pkgId; const p = planPkg(); if (!p) return cpExplore('explore');
   if (!PS.month) { const first = isoAdd(Math.ceil(DB.config.noticePeriodHours / 24)); PS.month = first.slice(0, 7); }
   const [Y, M] = PS.month.split('-').map(Number); const first = new Date(Y, M - 1, 1); const days = new Date(Y, M, 0).getDate(); const pad = (first.getDay() + 6) % 7;
   const want = PS.tried; const sugg = want && dayState(want) !== 'free' ? nearestFree(want, 4) : [];
@@ -2565,11 +2595,11 @@ function cpDate(pkgId) {
   for (let dd = 1; dd <= days; dd++) { const s = `${PS.month}-${String(dd).padStart(2, '0')}`, st = dayState(s); const mine = PS.date === s, tried = want === s && st !== 'free', sug = sugg.includes(s);
     cells += `<button class="day ${st} ${mine ? 'mine' : ''} ${tried ? 'tried' : ''} ${sug ? 'sug' : ''}" data-cp="day" data-v="${s}" ${st === 'closed' ? 'disabled' : ''}><b>${dd}</b><small>${mine ? 'Held for you' : tried ? 'Booked' : sug ? 'Suggested' : st === 'free' ? 'Free' : st === 'booked' ? 'Booked' : 'Too soon'}</small></button>`; }
   return cpShell('packages', `<div class="cp2"><div class="cpcard"><div class="toolbar"><div><p class="ey">Step 2 · Availability</p><h2 class="serif" style="font-size:34px">${first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2></div><span class="grow"></span><button class="rb" data-cp="mon" data-v="-1" aria-label="Previous month">‹</button><button class="rb" data-cp="mon" data-v="1" aria-label="Next month">›</button></div>
-    ${sugg.length ? `<div class="cpalert"><b class="ex">!</b><div><b>${new Date(want + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} is already booked.</b><p class="mute">These are the nearest free dates for the ${h(p.name.split(' ').slice(0, 2).join(' '))} package:</p><div class="chips" style="margin:6px 0 0">${sugg.map(s => `<button class="sgc ${PS.date === s ? 'on' : ''}" data-cp="day" data-v="${s}">${PS.date === s ? '✓ ' : ''}${dShort(s).replace(',', '')}</button>`).join('')}</div></div></div>` : ''}
+    ${sugg.length ? `<div class="cpalert"><b class="ex">!</b><div><b>${new Date(want + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} is already booked.</b><p class="mute">These are the nearest free dates for your ${h(typeLabel(p.eventType).toLowerCase())}:</p><div class="chips" style="margin:6px 0 0">${sugg.map(s => `<button class="sgc ${PS.date === s ? 'on' : ''}" data-cp="day" data-v="${s}">${PS.date === s ? '✓ ' : ''}${dShort(s).replace(',', '')}</button>`).join('')}</div></div></div>` : ''}
     <div class="cal"><span class="dw">Mon</span><span class="dw">Tue</span><span class="dw">Wed</span><span class="dw">Thu</span><span class="dw">Fri</span><span class="dw">Sat</span><span class="dw">Sun</span>${cells}</div>
     <div class="cplg"><span><i class="free"></i>Free</span><span><i class="booked"></i>Booked, can't be selected</span><span><i class="sug"></i>Suggested alternative</span><span><i class="mine"></i>Your date</span></div>
     <p class="small mute">Dates less than ${DB.config.noticePeriodHours} hours away can't be booked online — <a href="#/c/how">call or WhatsApp us</a> instead.</p></div>
-  <aside>${holdBox()}<div class="cpcard"><p class="ey">Your package</p><div class="pkm"><div class="pkimg sm" style="${grad(p)}"></div><div><h3 class="serif">${h(p.name)}</h3><p class="mute small">${p.custom ? 'Any style · any size' : `${h(p.style)} · up to ${p.maxGuests} guests`}</p><b>${p.custom ? 'Custom quote' : 'from ' + money(p.fromPrice)}</b></div></div>
+  <aside>${holdBox()}<div class="cpcard"><p class="ey">Your event</p><div class="pkm"><div class="pkimg sm" style="${grad(p)}"></div><div><h3 class="serif">${h(p.name)}</h3><p class="mute small">${p.quote.guests} guests · ${p.quote.metres} m · ${h(p.space)}</p><b>${money(p.fromPrice)} estimate</b></div></div>
     <div class="ln"><span>Selected date</span><b>${PS.date ? dLong(PS.date) : '—'}</b></div><div class="ln"><span>Hold expires</span><b>${PS.heldAt ? new Date(PS.heldAt + 15 * 60e3).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' today' : '—'}</b></div>
     <p class="small" style="margin:14px 0 6px"><b>Preferred time of day</b></p><div class="seg3">${['Afternoon', 'Evening', 'Full day'].map(x => `<button class="${(PS.time || 'Evening') === x ? 'on' : ''}" data-cp="tod" data-v="${x}">${x}</button>`).join('')}</div></div>
     <div class="cpcard small mute">Only dates when our team and decoration stock are free are shown. Your date is held for 15 minutes and released automatically if the booking isn't completed.</div>
@@ -2582,35 +2612,35 @@ CP_CLICK.toDetails = () => { if (!PS.date) return; PS.time = PS.time || 'Evening
 
 /* ---------- step 3: event details ---------- */
 function cpDetails() {
-  const p = pkgOf(PS.pkg); if (!p || !PS.date) return cpDate(PS.pkg); const d = PS.d = PS.d || { type: p.custom ? 'wedding' : p.eventType, guests: p.custom ? 150 : Math.min(45, p.maxGuests), style: p.id, space: p.space, budget: '', insp: [] };
+  const p = planPkg(); if (!p || !PS.date) return cpDate(PS.theme); const pl = planOf(); const d = PS.d = PS.d || { insp: [] };
+  Object.assign(d, { type: pl.type, guests: pl.guests, style: PS.theme, space: pl.space, budget: 'custom', budgetAmount: d.budgetAmount || (+pl.budget || null) });
   return cpShell('packages', `<div class="cp2"><div class="cpcard flush"><div class="cps2"><p class="ey">Step 3 · Tell us about your event</p><h2 class="serif" style="font-size:34px">Event details</h2><p class="mute">Your designer reads this before your first meeting. Fields marked optional can be filled in later. <button class="lnk" data-cp="demoFill">Fill with demo details</button></p></div>
     <form id="cpd" autocomplete="on">
     <div class="cps2"><h3 class="serif"><i class="nb">1</i>Your contact details</h3><div class="row3"><label class="f"><span>Full name</span><input type="text" id="dn" value="${h(d.name || '')}" autocomplete="name"></label><label class="f"><span>Email</span><input type="email" id="de" value="${h(d.email || '')}" autocomplete="email"></label><label class="f"><span>Mobile number</span><input type="text" id="dp" value="${h(d.phone || '')}" autocomplete="tel" placeholder="+20 1…"></label></div></div>
-    <div class="cps2"><h3 class="serif"><i class="nb">2</i>The event</h3><div class="row3"><label class="f"><span>Event type</span><select id="dt">${PORTAL_TYPES.map(([id, l]) => `<option value="${id}" ${d.type === id ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="f"><span>Date</span><input type="text" value="${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()} · ${h(PS.time)}" disabled></label>
-      <label class="f"><span>Number of guests</span><div class="stp"><button type="button" data-cp="gst" data-v="-1">−</button><input type="number" id="dg" value="${d.guests}" min="1" max="${p.maxGuests * 3}"><button type="button" data-cp="gst" data-v="1">+</button></div></label></div>
-      <div class="row2"><label class="f"><span>Theme</span><select id="ds">${DB.packages.filter(x => x.public).map(x => `<option value="${x.id}" ${d.style === x.id ? 'selected' : ''}>${h(x.style)} · ${h(x.name.split(' ').slice(0, 2).join(' '))}</option>`).join('')}</select></label><label class="f"><span>Colour palette <em>(optional)</em></span><input type="text" id="dpal" value="${h(d.palette || '')}" placeholder="e.g. sage, ivory and soft gold"></label></div></div>
+    <div class="cps2"><h3 class="serif"><i class="nb">2</i>The event <a class="small" style="margin-left:auto;font-family:Inter,sans-serif" href="#/c">Change</a></h3><div class="kv"><div>Event type</div><div><b>${h(typeLabel(pl.type))}</b></div><div>Theme</div><div><b>${h(p.style)}</b></div><div>Date</div><div>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()} · ${h(PS.time)}</div><div>Guests</div><div>${pl.guests}</div><div>Space</div><div>${h(pl.space)} · ${pl.metres} m to decorate</div></div>
+      <label class="f" style="margin-top:14px"><span>Colour palette <em>(optional)</em></span><input type="text" id="dpal" value="${h(d.palette || '')}" placeholder="e.g. sage, ivory and soft gold"></label></div>
     <div class="cps2"><h3 class="serif"><i class="nb">3</i>Your home</h3><div class="row2"><label class="f"><span>Street address</span><input type="text" id="da" value="${h(d.address || '')}" autocomplete="street-address"></label><label class="f"><span>Area and city</span><input type="text" id="dar" value="${h(d.area || '')}" placeholder="📍 e.g. Maadi, Cairo"></label></div>
-      <div class="row2"><label class="f"><span>Where at home will it be?</span><select id="dsp">${PORTAL_SPACES.map(s => `<option ${d.space === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label><label class="f"><span>Access notes <em>(optional)</em></span><input type="text" id="dac" value="${h(d.access || '')}" placeholder="Parking, gates, lifts…"></label></div></div>
+      <label class="f"><span>Access notes <em>(optional)</em></span><input type="text" id="dac" value="${h(d.access || '')}" placeholder="Parking, gates, lifts…"></label></div>
     <div class="cps2"><h3 class="serif"><i class="nb">4</i>Inspiration photos <em class="mute small">(optional)</em></h3><button type="button" class="drop" data-cp="insp"><i>⤒</i><span><b>Drag photos here or <u>browse</u></b><small>JPG or PNG, up to 10 photos</small></span></button>
       <div class="insp">${(d.insp || []).map((s, i) => `<div class="ph"><img src="${s}" alt="Inspiration ${i + 1}"><button type="button" data-cp="inspDel" data-v="${i}" aria-label="Remove">×</button></div>`).join('')}${(d.insp || []).length < 10 ? '<button type="button" class="add" data-cp="insp">+ Add</button>' : ''}</div></div>
-    <div class="cps2"><h3 class="serif"><i class="nb">5</i>Rough budget</h3><div class="bands">${BUDGET_BANDS.map(b => `<button type="button" class="band ${d.budget === b.id ? 'on' : ''}" data-cp="band" data-v="${b.id}"><b>${b.id === 'custom' ? '✎ ' : ''}${b.label}</b><small>${b.id === 'custom' ? 'Any amount, e.g. 1M+' : 'EGP'}</small></button>`).join('')}</div>
-      ${d.budget === 'custom' ? `<label class="f"><span>Your budget (EGP)</span><input type="number" id="dbud" min="1000" step="1000" value="${h(d.budgetAmount || '')}" placeholder="e.g. 1500000"><em class="tiny" id="dbudT">${d.budgetAmount ? money(d.budgetAmount) : ''}</em></label>` : ''}
+    <div class="cps2"><h3 class="serif"><i class="nb">5</i>Budget</h3><label class="f"><span>Your budget (EGP)</span><input type="number" id="dbud" min="1000" step="500" value="${h(d.budgetAmount || '')}" placeholder="e.g. 30000"><em class="tiny" id="dbudT">${d.budgetAmount ? money(d.budgetAmount) : ''}</em></label>
       <label class="f"><span>Anything else we should know? <em>(optional)</em></span><textarea id="dx">${h(d.extra || '')}</textarea></label></div></form></div>
   <aside>${holdBox(true)}<div class="cpcard"><p class="ey">Booking summary</p><div class="pkimg wide" style="${grad(p)}"></div><h3 class="serif" style="font-size:24px;margin:12px 0">${h(p.name)}</h3>
-    <div class="ln"><span>Date</span><b>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()}</b></div><div class="ln"><span>Time</span><b>${h(PS.time)}</b></div><div class="ln"><span>Guests</span><b id="sumG">${d.guests}</b></div><div class="ln"><span>Home</span><b>${h(d.address ? d.address + (d.area ? ', ' + d.area.split(',')[0] : '') : '—')}</b></div><div class="ln"><span>${p.custom ? 'Price' : 'Package from'}</span><b>${fromText(p)}</b></div>
+    <div class="ln"><span>Date</span><b>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()}</b></div><div class="ln"><span>Time</span><b>${h(PS.time)}</b></div><div class="ln"><span>Guests</span><b id="sumG">${d.guests}</b></div><div class="ln"><span>Home</span><b>${h(d.address ? d.address + (d.area ? ', ' + d.area.split(',')[0] : '') : '—')}</b></div><div class="ln"><span>Estimated price</span><b>${money(p.fromPrice)}</b></div><p class="tiny mute">${h(quoteLine(p.quote, p.eventType))}</p>
     <p class="tiny mute">Final price is confirmed by your designer after the site visit.</p></div><div class="err" id="derr"></div>
-    <div class="row2"><a class="btn big" href="#/c/date/${p.id}">Back</a><button class="btn b1 big" data-cp="toMeet">Book designer meeting →</button></div></aside></div>`, { step: 3, wide: true });
+    <div class="row2"><a class="btn big" href="#/c/date/${h(p.themeId)}">Back</a><button class="btn b1 big" data-cp="toMeet">Book designer meeting →</button></div></aside></div>`, { step: 3, wide: true });
 }
-function readDetails() { const d = PS.d; if ($('#dbud')) d.budgetAmount = +$('#dbud').value || null; Object.assign(d, { name: val('dn'), email: val('de'), phone: val('dp'), type: val('dt'), guests: +val('dg') || 1, style: val('ds'), palette: val('dpal'), address: val('da'), area: val('dar'), space: val('dsp'), access: val('dac'), extra: val('dx') }); psSave(); }
+function readDetails() { const d = PS.d; if ($('#dbud')) d.budgetAmount = +$('#dbud').value || null; Object.assign(d, { name: val('dn'), email: val('de'), phone: val('dp'), palette: val('dpal'), address: val('da'), area: val('dar'), access: val('dac'), extra: val('dx') }); d.budget = 'custom'; psSave(); }
 CP_AFTER.details = () => { const f = $('#cpd'); if (f) f.addEventListener('input', () => { readDetails(); const s = $('#sumG'); if (s) s.textContent = PS.d.guests; const bt = $('#dbudT'); if (bt) bt.textContent = PS.d.budgetAmount ? money(PS.d.budgetAmount) : ''; }); };
 CP_CLICK.gst = (b, v) => { readDetails(); PS.d.guests = Math.max(1, PS.d.guests + +v); psSave(); renderPortal(); };
 CP_CLICK.band = (b, v) => { readDetails(); PS.d.budget = v; psSave(); renderPortal(); };
 CP_CLICK.insp = () => { readDetails(); pickImages(true, 900, s => { PS.d.insp = (PS.d.insp || []).concat(s).slice(0, 10); try { psSave(); } catch (e) { PS.d.insp.pop(); toast('That photo is too large to keep in this browser.'); } renderPortal(); }); };
 CP_CLICK.inspDel = (b, v) => { readDetails(); PS.d.insp.splice(+v, 1); psSave(); renderPortal(); };
-CP_CLICK.demoFill = () => { Object.assign(PS.d, { name: 'Salma Abdelrahman', email: 'salma.a@email.com', phone: '+20 100 555 2841', type: 'engagement', guests: 45, palette: 'Sage, ivory and soft gold', address: 'Villa 12, Road 9', area: 'Maadi, Cairo', space: 'Garden', access: 'Street parking, side gate for setup', budget: '20-35', extra: 'We’d love lots of greenery, warm string lights and a long family-style table…' }); psSave(); renderPortal(); };
+function d_bud() { const p = planPkg(); return (PS.d && PS.d.budgetAmount) || +planOf().budget || (p ? Math.ceil(p.fromPrice * 1.1 / 1000) * 1000 : 30000); }
+CP_CLICK.demoFill = () => { Object.assign(PS.d, { name: 'Salma Abdelrahman', email: 'salma.a@email.com', phone: '+20 100 555 2841', palette: 'Sage, ivory and soft gold', address: 'Villa ' + (10 + Math.floor(Math.random() * 80)) + ', Road ' + (2 + Math.floor(Math.random() * 20)), area: 'Maadi, Cairo', access: 'Street parking, side gate for setup', budget: 'custom', budgetAmount: d_bud(), extra: 'We’d love lots of greenery, warm string lights and a long family-style table…' }); psSave(); renderPortal(); };
 CP_CLICK.toMeet = () => { readDetails(); const d = PS.d; const e = m => { $('#derr').textContent = m; };
   if (!d.name || d.name.length < 3) return e('Please add your full name.'); if (!/^\S+@\S+\.\S+$/.test(d.email)) return e('Please add a valid email.'); if ((d.phone || '').replace(/\D/g, '').length < 8) return e('Please add a mobile number we can WhatsApp.');
-  if (!d.address || !d.area) return e('Please add your address and area.'); if (!d.budget) return e('Pick a rough budget — it helps your designer.'); if (d.budget === 'custom' && !(d.budgetAmount >= 1000)) return e('Type your budget in EGP (for example 1500000).'); cgo('meet'); };
+  if (!d.address || !d.area) return e('Please add your address and area.'); if (!(d.budgetAmount >= 1000)) return e('Type your budget in EGP (for example 30000).'); cgo('meet'); };
 
 /* ---------- step 4: designer meeting ---------- */
 const SLOT_TIMES = ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30'];
@@ -2628,7 +2658,7 @@ function cpMeet() {
       <div class="slots">${days.map((d, i) => { const dt = new Date(d + 'T00:00:00'); return `<div><p class="sh"><small>${dt.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}</small><b>${dt.getDate()}</b></p>${SLOT_TIMES.map(tm => { const tk = slotTaken(d, tm, i) || d <= todayISO(); return `<button class="slot ${m.date === d && m.time === tm ? 'on' : ''}" data-cp="slot" data-v="${d}|${tm}" ${tk ? 'disabled' : ''}>${t12(tm)}</button>`; }).join('')}</div>`; }).join('')}</div></div>
     <div class="cps2"><label class="f"><span>Notes for your designer <em>(optional)</em></span><textarea id="mn">${h(m.notes || '')}</textarea></label></div></div>
   <aside>${holdBox(true)}<div class="cpcard"><p class="ey">Your meeting</p>${m.date ? `<div class="mtg big"><div class="dbx"><small>${new Date(m.date + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' }).toUpperCase()}</small><b>${new Date(m.date + 'T00:00:00').getDate()}</b></div><div><b>${new Date(m.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long' })}, ${t12r(m.time, 45)}</b><div class="small mute">${m.mode === 'online' ? 'Online video call' : 'In person at the studio'} with ${h(u.name)}</div></div></div>` : '<p class="mute">Pick a time on the left.</p>'}
-    <div class="ln"><span>Event</span><b>${h(pkgOf(PS.pkg).name)}</b></div><div class="ln"><span>Event date</span><b>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()}</b></div><div class="ln"><span>Guests</span><b>${PS.d.guests}</b></div><div class="ln"><span>Meeting cost</span><b>Free</b></div></div>
+    <div class="ln"><span>Event</span><b>${h(planPkg().name)}</b></div><div class="ln"><span>Estimate</span><b>${money(planPkg().fromPrice)}</b></div><div class="ln"><span>Event date</span><b>${dShort(PS.date).replace(',', '')} ${new Date(PS.date).getFullYear()}</b></div><div class="ln"><span>Guests</span><b>${PS.d.guests}</b></div><div class="ln"><span>Meeting cost</span><b>Free</b></div></div>
     <div class="cpcard small mute">You can reschedule up to 24 hours before the meeting from your dashboard.</div><div class="err" id="merr2"></div>
     <div class="row2"><a class="btn big" href="#/c/details">Back</a><button class="btn b1 big" data-cp="confirm" ${m.date ? '' : 'disabled'}>Review and confirm →</button></div></aside></div>`, { step: 4, wide: true });
 }
@@ -2637,33 +2667,33 @@ CP_CLICK.mode = (b, v) => { PS.m.mode = v; psSave(); renderPortal(); };
 CP_CLICK.wk = (b, v) => { PS.week = Math.max(0, (PS.week || 0) + +v); psSave(); renderPortal(); };
 CP_CLICK.slot = (b, v) => { const [d, tm] = v.split('|'); PS.m.date = d; PS.m.time = tm; psSave(); renderPortal(); };
 CP_CLICK.confirm = () => {
-  if (dayState(PS.date) !== 'free') { toast('Sorry — that date was just taken. Please pick another.'); cgo('date/' + PS.pkg); return; }
-  const d = PS.d, m = PS.m, p = pkgOf(PS.pkg), u = designer(), style = pkgOf(d.style) || p;
+  if (dayState(PS.date) !== 'free') { toast('Sorry — that date was just taken. Please pick another.'); cgo('date/' + PS.theme); return; }
+  const d = PS.d, m = PS.m, p = planPkg(), u = designer(), style = p, pl = planOf(); if (!p) { cgo(''); return; }
   let c = DB.customers.find(x => (x.email && x.email.toLowerCase() === d.email.toLowerCase()) || x.primaryPhone.replace(/\D/g, '') === d.phone.replace(/\D/g, ''));
   if (!c) { c = { id: uid('c'), name: d.name, primaryPhone: d.phone, email: d.email, address: d.address + ', ' + d.area, source: 'website', notes: 'Booked through the website.', contactName: d.name, contactPhone: d.phone }; DB.customers.push(c); }
   const cat = CONFIG_LISTS.categories.find(x => x.id === d.type) ? d.type : 'private_party';
   const band = BUDGET_BANDS.find(b => b.id === d.budget); const budgetVal = d.budget === 'custom' ? d.budgetAmount : band ? band.max : 0;
-  const proj = { id: uid('p'), code: nextCode(), customerId: c.id, title: `${d.name.split(' ')[0]}’s ${style.name}`, categoryId: cat, themeId: style.themeId, stage: 'new_lead', eventDate: PS.date, venueName: `Home ${d.space.toLowerCase()} — ${d.address}, ${d.area.split(',')[0]}`, guestCount: d.guests, chairCount: d.guests, tableCount: Math.ceil(d.guests / 10), perimeterMetres: 0, budget: budgetVal || 0,
+  const proj = { id: uid('p'), code: nextCode(), customerId: c.id, title: `${d.name.split(' ')[0]}’s ${typeLabel(pl.type)} · ${p.style}`, categoryId: cat, themeId: p.themeId, stage: 'new_lead', eventDate: PS.date, venueName: `Home ${d.space.toLowerCase()} — ${d.address}, ${d.area.split(',')[0]}`, guestCount: d.guests, chairCount: d.guests, tableCount: Math.ceil(d.guests / 10), perimeterMetres: p.quote.metres, budget: budgetVal || 0,
     eventManagerId: null, venueVisit: null, siteVisitWaived: null, approval: null, pickingList: null, resources: [], communications: [], files: (d.insp || []).map(s => ({ name: 'inspiration', src: s, by: d.name, at: Date.now() })), depositAmount: 0, ownerId: 'u1', notes: 'Website booking.', createdAt: todayISO(), rushApproved: false,
-    booking: { source: 'website', packageId: p.id, styleId: style.id, timeOfDay: PS.time, palette: d.palette, space: d.space, address: d.address, area: d.area, accessNotes: d.access, budgetBand: d.budget, budgetAmount: d.budget === 'custom' ? d.budgetAmount : null, extra: d.extra, inspiration: d.insp || [], designerId: u.id, createdAt: Date.now(),
+    booking: { source: 'website', packageId: null, styleId: null, eventType: pl.type, metres: p.quote.metres, quotedPrice: p.fromPrice, timeOfDay: PS.time, palette: d.palette, space: d.space, address: d.address, area: d.area, accessNotes: d.access, budgetBand: d.budget, budgetAmount: d.budget === 'custom' ? d.budgetAmount : null, extra: d.extra, inspiration: d.insp || [], designerId: u.id, createdAt: Date.now(),
       meeting: { date: m.date, time: m.time, mode: m.mode, notes: m.notes || '', status: 'scheduled' }, siteVisit: null, messages: [],
       notices: [{ kind: 'email', to: d.email, text: 'includes your meeting link and calendar invite' }, { kind: 'sms', to: d.phone, text: 'we’ll text a reminder the day before your meeting' }] } };
   DB.projects.push(proj);
   DB.designs.push({ id: uid('d'), projectId: proj.id, title: `${d.name.split(' ')[0]} — ${style.name.split(' ').slice(0, 2).join(' ')}`, status: 'inspiration', feel: '', formality: 'balanced', colors: d.palette || '', textures: '', lighting: '', notes: 'From the website booking.', updatedAt: Date.now(), images: (d.insp || []).slice() });
-  post('Website', 'system', `🌐 New website booking ${proj.code} — ${d.name}, ${p.name}${d.budget === 'custom' ? ' (budget ' + money(d.budgetAmount) + ')' : ''}, ${d.guests} guests on ${fmtDate(PS.date)}. Meeting with ${u.name} ${fmtDate(m.date)} ${m.time}.`);
+  post('Website', 'system', `🌐 New website booking ${proj.code} — ${d.name}, ${p.name} (estimate ${money(p.fromPrice)}, budget ${money(d.budgetAmount)}), ${d.guests} guests on ${fmtDate(PS.date)}. Meeting with ${u.name} ${fmtDate(m.date)} ${m.time}.`);
   notify(['admin', 'designer'], `New website booking ${proj.code}: ${d.name} — ${p.name}.`, proj.id);
-  saveDB(); const code = proj.code; PS = { f: PS.f, tab: PS.tab, q: '', last: code }; psSave(); cgo('done/' + code);
+  saveDB(); const code = proj.code; PS = { f: PS.f, tab: PS.tab, q: '', last: code, plan: PS.plan }; psSave(); cgo('done/' + code);
 };
 
 /* ---------- step 5: booking received ---------- */
 function projByCode(code) { return DB.projects.find(p => p.code === code && p.booking); }
 function cpDone(code) {
-  const p = projByCode(code); if (!p) return cpFind('We couldn’t find that booking reference.'); const b = p.booking, c = Q.cust(p.customerId), pk = pkgOf(b.packageId), u = Q.user(b.designerId), m = b.meeting;
+  const p = projByCode(code); if (!p) return cpFind('We couldn’t find that booking reference.'); const b = p.booking, c = Q.cust(p.customerId), pk = bkPkg(p), u = Q.user(b.designerId), m = b.meeting;
   const dep = Q.paymentsOf(p.id).find(x => x.kind === 'deposit' && x.receivedAt); const depAmt = Math.round(pk.fromPrice * DB.config.depositPercent / 100);
   return cpShell('packages', `<div class="cp2"><div class="cpcard big"><div class="okc">✓</div><p class="ey">Step 5 · Booking received</p><h1 class="serif" style="font-size:52px;margin:6px 0 10px">Thank you, ${h(c.name.split(' ')[0])}. Your date is reserved.</h1>
     <p class="mute" style="font-size:17px">Your booking is pending until your designer meeting. We'll keep ${new Date(p.eventDate + 'T00:00:00').getDate()} ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long' })} for you while we plan the details together.</p>
     <div class="ref"><span class="mute">Booking reference</span><b>${h(p.code)}</b><button class="btn sm" data-cp="copy" data-v="${h(p.code)}">⧉ Copy</button></div>
-    <h3 class="serif" style="font-size:26px;margin:28px 0 8px">Booking summary</h3><div class="grid2b"><div><div class="ln"><span>Package</span><b>${h(pk.name)}</b></div><div class="ln"><span>Event date</span><b>${dShort(p.eventDate).replace(',', '')} ${new Date(p.eventDate).getFullYear()}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div><div class="ln"><span>Theme</span><b>${h((pkgOf(b.styleId) || pk).style)}${b.palette ? ' · ' + h(b.palette.toLowerCase().split(' and ')[0]) : ''}</b></div></div>
+    <h3 class="serif" style="font-size:26px;margin:28px 0 8px">Booking summary</h3><div class="grid2b"><div><div class="ln"><span>${pk.id ? 'Package' : 'Event'}</span><b>${h(pk.name)}</b></div>${!pk.id && pk.fromPrice ? `<div class="ln"><span>Estimate</span><b>${money(pk.fromPrice)}</b></div>` : ''}<div class="ln"><span>Event date</span><b>${dShort(p.eventDate).replace(',', '')} ${new Date(p.eventDate).getFullYear()}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div><div class="ln"><span>Theme</span><b>${h((pkgOf(b.styleId) || pk).style)}${b.palette ? ' · ' + h(b.palette.toLowerCase().split(' and ')[0]) : ''}</b></div></div>
       <div><div class="ln"><span>Home address</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>${b.budgetBand === 'custom' ? 'Budget' : 'Budget range'}</span><b>${h(budgetText(b, p))}</b></div><div class="ln"><span>Designer meeting</span><b>${dShort(m.date).replace(',', '')}, ${t12(m.time)}, ${m.mode === 'online' ? 'online' : 'studio'}</b></div><div class="ln"><span>Status</span><span class="chip c-gold">Pending</span></div></div></div>
     <h3 class="serif" style="font-size:26px;margin:28px 0 8px">We've let you know</h3>${(b.notices || []).map(n => `<div class="ntc"><i>${n.kind === 'email' ? '✉' : '💬'}</i><div><b>${n.kind === 'email' ? 'Confirmation email sent' : 'SMS sent'}</b><small>${h(n.to)} · ${h(n.text)}</small></div><span class="chip c-ok">Sent</span></div>`).join('')}
     <p class="tiny mute">Demo: messages are simulated — nothing is actually sent.</p>
@@ -2679,7 +2709,7 @@ CP_CLICK.copy = (b, v) => { try { navigator.clipboard.writeText(v); toast('Copie
 CP_CLICK.print = () => window.print();
 CP_CLICK.payOpt = (b, v) => { PS.pay = v; psSave(); renderPortal(); };
 CP_CLICK.meth = (b, v) => { PS.method = v; psSave(); renderPortal(); };
-CP_CLICK.pay = (b, code) => { const p = projByCode(code), pk = pkgOf(p.booking.packageId), amt = Math.round(pk.fromPrice * DB.config.depositPercent / 100), meth = (PS.method || '💳 Card').replace('💳 ', '');
+CP_CLICK.pay = (b, code) => { const p = projByCode(code), pk = bkPkg(p), amt = Math.round(pk.fromPrice * DB.config.depositPercent / 100), meth = (PS.method || '💳 Card').replace('💳 ', '');
   modal({ title: 'Pay deposit', body: `<p>Pay <b>${money(amt)}</b> by <b>${h(meth)}</b> to secure ${fmtDate(p.eventDate)}?</p><p class="small mute">This is a demo: no card details are collected and no money moves. In the real system this opens the payment provider's own page.</p>`,
     buttons: [{ label: 'Cancel' }, { label: 'Confirm payment', cls: 'b1', onClick: c => { DB.payments.push({ id: uid('pay'), projectId: p.id, kind: 'deposit', amount: amt, dueDate: todayISO(), receivedAt: todayISO(), method: meth, note: 'Paid online (demo)', recordedBy: 'Website' }); notify(['finance'], `Online deposit ${money(amt)} received for ${p.code}.`, p.id); post('Website', 'system', `💳 Deposit ${money(amt)} paid online for ${p.code}.`); saveDB(); c(); renderPortal(); toast('Deposit paid — your date is secured.'); } }] }); };
 CP_CLICK.ics = (b, code) => { const p = projByCode(code), m = p.booking.meeting, u = Q.user(p.booking.designerId); const st = (m.date + 'T' + m.time).replace(/[-:]/g, '') + '00'; const [H, M] = m.time.split(':').map(Number); const e = new Date(2000, 0, 1, H, M + 45);
@@ -2692,7 +2722,7 @@ function custStage(p) {
   const b = p.booking; if (['approved', 'won', 'closed'].includes(p.stage)) return 4; if (b.siteVisit) return 3; if (b.meeting.status === 'done') return 2; return 1;
 }
 function cpMy(code, tab) {
-  const p = projByCode(code); if (!p) return cpFind('We couldn’t find that booking reference.'); const b = p.booking, c = Q.cust(p.customerId), pk = pkgOf(b.packageId), u = Q.user(b.designerId), m = b.meeting, st = custStage(p);
+  const p = projByCode(code); if (!p) return cpFind('We couldn’t find that booking reference.'); const b = p.booking, c = Q.cust(p.customerId), pk = bkPkg(p), u = Q.user(b.designerId), m = b.meeting, st = custStage(p);
   tab = tab || 'overview'; const fn = u.name.split(' ')[0];
   const q = Q.currentQuote(p.id); const qSent = q && ['sent', 'accepted'].includes(q.status); const price = qSent ? Pricing.calc(q).finalPrice : null;
   const paid = Q.received(p.id); const dep = Q.paymentsOf(p.id).find(x => x.kind === 'deposit' && x.receivedAt);
@@ -2716,7 +2746,7 @@ function cpMy(code, tab) {
     <div><i>✦</i><span><b>Your event</b><small>${dShort(p.eventDate).replace(',', ' ·')} · at your home in ${h(b.area.split(',')[0])}</small></span></div></div>`;
   const depCard = `<div class="cpcard"><h3 class="serif h3b">Deposit ${dep ? '<span class="chip c-ok">Paid</span>' : '<span class="chip c-gold">Not paid yet</span>'}</h3>${dep ? `<div class="ln"><span>Paid ${fmtDate(dep.receivedAt).replace(/ \d{4}$/, '')}</span><b>${money(dep.amount)}</b></div>` : pk.custom && !price ? `<p class="small mute">${DB.config.depositPercent}% of the final price, once you accept your quote.</p>` : `<p class="small mute">Pay ${DB.config.depositPercent}% to secure your date.</p><a class="btn b1 sm" href="#/c/done/${h(p.code)}">Pay deposit</a>`}<div class="ln"><span>Remaining ${price ? '' : '(estimate)'}</span><b>${price || pk.fromPrice ? money((price || pk.fromPrice) - paid) : 'After your quote'}</b></div></div>`;
   const msgCard = `<div class="cpcard"><h3 class="serif h3b">Messages</h3>${lastMsg ? `<div class="cmsg"><div class="avs"></div><div><b>${h(lastMsg.name)}</b> <span class="small mute">· ${fmtDateTime(lastMsg.at)}</span><p>${h(lastMsg.text)}</p></div></div>` : '<p class="mute small">No messages yet.</p>'}<a class="small" href="#/c/my/${h(p.code)}/messages">Open messages →</a></div>`;
-  const details = `<div class="cpcard"><h3 class="serif h3b">Booking details <button class="btn sm" data-cp="editBk" data-v="${h(p.code)}">Edit details</button></h3><div class="grid2b"><div><div class="ln"><span>Package</span><b>${h(pk.name)}</b></div><div class="ln"><span>Date</span><b>${dShort(p.eventDate).replace(',', '')}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div></div><div><div class="ln"><span>Home</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>Budget</span><b>${h(budgetText(b, p))}</b></div><div class="ln"><span>Designer</span><b>${h(u.name)}</b></div></div></div></div>`;
+  const details = `<div class="cpcard"><h3 class="serif h3b">Booking details <button class="btn sm" data-cp="editBk" data-v="${h(p.code)}">Edit details</button></h3><div class="grid2b"><div><div class="ln"><span>${pk.id ? 'Package' : 'Event'}</span><b>${h(pk.name)}</b></div><div class="ln"><span>Date</span><b>${dShort(p.eventDate).replace(',', '')}, ${h(b.timeOfDay.toLowerCase())}</b></div><div class="ln"><span>Guests</span><b>${p.guestCount}</b></div></div><div><div class="ln"><span>Home</span><b>${h(b.address)}, ${h(b.area.split(',')[0])}</b></div><div class="ln"><span>Budget</span><b>${h(budgetText(b, p))}</b></div><div class="ln"><span>Designer</span><b>${h(u.name)}</b></div></div></div></div>`;
   let main = '';
   if (tab === 'overview') main = `<p class="ey">My booking · ${h(p.code)}</p><div class="toolbar"><h1 class="serif" style="font-size:52px">${st >= 2 ? 'Welcome back' : 'Hello'}, ${h(c.name.split(' ')[0])}</h1><span class="grow"></span><span class="chip c-gold" style="font-size:14px;padding:6px 14px">${statusLabel}</span></div>
     <div class="cpcard"><div class="toolbar"><h3 class="serif" style="font-size:24px;margin:0">Booking status</h3><span class="grow"></span><span class="small mute">${h(pk.name)} · ${dShort(p.eventDate).replace(',', '')} ${new Date(p.eventDate).getFullYear()}</span></div>
@@ -2727,10 +2757,10 @@ function cpMy(code, tab) {
     <form id="cmF" class="toolbar" style="margin-top:14px"><input type="text" id="cmI" class="grow" placeholder="Write to ${h(fn)}…" maxlength="500" style="flex:1"><button class="btn b1">Send</button></form></div>`;
   else if (tab === 'payments') main = `<h1 class="serif">Payments</h1>${depCard}<div class="cpcard">${Q.paymentsOf(p.id).map(x => `<div class="ln"><span>${cap(x.kind)} · ${h(x.method)}</span><b>${money(x.amount)} · ${fmtDate(x.receivedAt)}</b></div>`).join('') || '<p class="mute">No payments yet.</p>'}</div>`;
   else if (tab === 'documents') { const bd = DB.designs.find(x => x.projectId === p.id); main = `<h1 class="serif">Documents</h1><div class="cpcard"><h3 class="serif h3b">Mood board</h3>${bd && bd.images.length ? `<div class="gal">${bd.images.map(s => `<div class="ph"><img src="${s}" alt=""></div>`).join('')}</div>` : `<div class="pkimg wide" style="${grad(pk)}"></div><p class="small mute">${h(fn)} shares your mood board here after the meeting.</p>`}</div><div class="cpcard"><h3 class="serif h3b">Proposal</h3>${qSent ? `<div class="ln"><span>Version ${q.version}</span><b>${money(price)}</b></div>${q.status === 'sent' ? `<button class="btn b1" data-cp="acceptQ" data-v="${h(p.code)}">Accept proposal</button>` : '<span class="chip c-ok">Accepted</span>'}` : '<p class="mute small">Your proposal and final quote come after the site visit.</p>'}</div>`; }
-  else if (tab === 'saved') { const sv = saved().map(pkgOf).filter(Boolean); main = `<h1 class="serif">Saved packages</h1><div class="pkgs">${sv.map(x => `<div class="pkc"><div class="pkimg" style="${grad(x)}"></div><div class="pkb"><h3>${h(x.name)}</h3><p class="mute small">from ${money(x.fromPrice)}</p></div></div>`).join('') || empty('Nothing saved')}</div>`; }
+  else if (tab === 'saved') { const sv = saved().map(id => Q.theme(id)).filter(Boolean); main = `<h1 class="serif">Saved themes</h1><div class="pkgs">${sv.map(x => `<div class="pkc"><div class="pkimg" style="${thBg(x)}"></div><div class="pkb"><h3>${h(x.name)}</h3><p class="mute small">${money(x.seatPrice)} per seat · ${money(x.metrePrice)} per metre</p></div></div>`).join('') || empty('Nothing saved', 'Tap ♡ on a theme to save it.')}</div>`; }
   else if (tab === 'settings') main = `<h1 class="serif">Settings</h1><div class="cpcard"><div class="ln"><span>Name</span><b>${h(c.name)}</b></div><div class="ln"><span>Email</span><b>${h(c.email)}</b></div><div class="ln"><span>Mobile</span><b>${h(c.primaryPhone)}</b></div><div class="ln"><span>Updates by</span><b>Email and SMS</b></div></div>`;
   const unread = (b.messages || []).filter(x => x.from !== 'customer').length;
-  return cpShell('', `<div class="cpdash"><aside class="cpside">${[['overview', '▦', 'Overview'], ['meetings', '◷', 'Meetings'], ['messages', '✉', 'Messages'], ['payments', '▤', 'Payments'], ['documents', '⎘', 'Documents'], ['saved', '☆', 'Saved packages'], ['settings', '⚙', 'Settings']].map(x => `<a href="#/c/my/${h(p.code)}/${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]} ${x[2]}${x[0] === 'messages' && unread ? `<em>${unread}</em>` : ''}</a>`).join('')}
+  return cpShell('', `<div class="cpdash"><aside class="cpside">${[['overview', '▦', 'Overview'], ['meetings', '◷', 'Meetings'], ['messages', '✉', 'Messages'], ['payments', '▤', 'Payments'], ['documents', '⎘', 'Documents'], ['saved', '☆', 'Saved themes'], ['settings', '⚙', 'Settings']].map(x => `<a href="#/c/my/${h(p.code)}/${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]} ${x[2]}${x[0] === 'messages' && unread ? `<em>${unread}</em>` : ''}</a>`).join('')}
     <div class="help"><b>Need help?</b><p class="small mute">Our team replies within an hour.</p><a class="btn sm" href="#/c/my/${h(p.code)}/messages">Contact us</a></div></aside><div class="cpmain">${main}</div></div>`, { customer: c, wide: true });
 }
 CP_AFTER.my = code => { const f = $('#cmF'); if (f) f.onsubmit = e => { e.preventDefault(); const v = val('cmI'); if (!v) return; const p = projByCode(code), c = Q.cust(p.customerId); p.booking.messages.push({ from: 'customer', name: c.name, text: v, at: Date.now() }); notify(['designer', 'admin'], `${c.name} sent a message on ${p.code}.`, p.id); saveDB(); renderPortal(); }; };
@@ -2754,9 +2784,9 @@ CP_AFTER.bookings = CP_AFTER.done = () => { const f = $('#fbF'); if (f) f.onsubm
 function cpPast() { PS.tab = 'past'; return cpExplore('explore').replace('class="on">Explore', '>Explore').replace('>Past events</a>', ' class="on">Past events</a>'); }
 function cpHow() {
   return cpShell('how', `<div class="cpcard" style="max-width:900px;margin:20px auto"><p class="ey">How it works</p><h1 class="serif" style="font-size:44px">From idea to your celebration</h1><ol class="nx big">
-    <li class="on"><b>Choose a package</b><small>Browse packages and past events; filter by type, theme and budget.</small></li><li class="on"><b>Pick a date</b><small>We show only dates our team and stock can cover, and hold yours for 15 minutes. Dates less than ${DB.config.noticePeriodHours} hours away: call or WhatsApp us.</small></li>
+    <li class="on"><b>Price your event</b><small>Pick the event type, enter guests, space and budget, and compare every theme's price.</small></li><li class="on"><b>Pick a date</b><small>We show only dates our team and stock can cover, and hold yours for 15 minutes. Dates less than ${DB.config.noticePeriodHours} hours away: call or WhatsApp us.</small></li>
     <li class="on"><b>Tell us about your event</b><small>Facts and logistics only — style is settled with your designer.</small></li><li class="on"><b>Meet your designer</b><small>A free 45-minute meeting, online or at our studio.</small></li><li class="on"><b>Site visit and final quote</b><small>Your designer measures your space; you get the decor plan and final price.</small></li><li class="on"><b>Booking confirmed</b><small>A ${DB.config.depositPercent}% deposit locks in your date; the balance is due after the event.</small></li></ol>
-    <a class="btn b1 big" href="#/c">Browse packages</a></div>`);
+    <a class="btn b1 big" href="#/c">Price my event</a></div>`);
 }
 
 function customCard(p) {
@@ -2766,13 +2796,13 @@ function customCard(p) {
 
 /* ===================== ERP side of website bookings ===================== */
 function tabBooking(p) {
-  const b = p.booking, pk = pkgOf(b.packageId) || {}, c = Q.cust(p.customerId), u = Q.user(b.designerId), m = b.meeting, sv = b.siteVisit;
+  const b = p.booking, pk = bkPkg(p), c = Q.cust(p.customerId), u = Q.user(b.designerId), m = b.meeting, sv = b.siteVisit;
   const canAct = hasRole('admin') || (hasRole('designer') && b.designerId === ME.id) || hasRole('operations') || (hasRole('event_manager') && p.eventManagerId === ME.id);
   const em = Q.user(p.eventManagerId);
   const band = (BUDGET_BANDS.find(x => x.id === b.budgetBand) || {}).label;
   return `<div class="banner info">Booked by the customer on the website · ${fmtDateTime(b.createdAt)} · <a href="#/c/my/${h(p.code)}" target="_blank" rel="noopener">See what ${h(c.name.split(' ')[0])} sees ↗</a></div>
   <div class="grid2"><div>
-    <div class="panel"><h3>Request</h3><div class="kv"><div>Package</div><div>${h(pk.name || '—')} <span class="mute small">${pk.custom ? 'priced by quotation' : 'from ' + money(pk.fromPrice)}</span></div><div>Date</div><div>${fmtDate(p.eventDate)} · ${h(b.timeOfDay)}</div><div>Guests</div><div>${p.guestCount}</div><div>Where</div><div>${h(b.space)} · ${h(b.address)}, ${h(b.area)}</div>
+    <div class="panel"><h3>Request</h3><div class="kv"><div>${pk.id ? 'Package' : 'Event'}</div><div>${h(pk.name || '—')} <span class="mute small">${pk.custom ? 'priced by quotation' : (pk.id ? 'from ' : 'website estimate ') + money(pk.fromPrice)}</span>${!pk.id && b.quotedPrice ? `<div class="tiny mute">${h(quoteLine(quoteFor(Q.theme(p.themeId) || {}, { guests: p.guestCount, metres: b.metres, type: b.eventType }), b.eventType))} at today's rates</div>` : ''}</div><div>Date</div><div>${fmtDate(p.eventDate)} · ${h(b.timeOfDay)}</div><div>Guests</div><div>${p.guestCount}</div><div>Where</div><div>${h(b.space)} · ${h(b.address)}, ${h(b.area)}</div>
       <div>Access notes</div><div>${h(b.accessNotes || '—')}</div><div>Colour palette</div><div>${h(b.palette || '—')}</div><div>Budget</div><div>${h(budgetText(b, p))}</div><div>Anything else</div><div>${h(b.extra || '—')}</div><div>Contact</div><div>${h(c.primaryPhone)} · ${h(c.email || '')}</div></div>
       ${b.inspiration && b.inspiration.length ? `<p class="ey" style="margin:14px 0 6px">Inspiration photos</p><div class="gal">${b.inspiration.map(s => `<div class="ph"><img src="${s}" alt=""></div>`).join('')}</div>` : ''}</div>
     <div class="panel"><h3>Messages with ${h(c.name.split(' ')[0])}</h3><div class="msgs" style="max-height:280px;overflow:auto">${(b.messages || []).map(x => `<div class="msg"><div class="who"><b>${h(x.name)}</b><span class="chip ${x.from === 'customer' ? 'c-info' : 'c-gold'}">${x.from === 'customer' ? 'Customer' : 'Tables'}</span><span>${fmtDateTime(x.at)}</span></div><p>${h(x.text)}</p></div>`).join('') || empty('No messages yet')}</div>

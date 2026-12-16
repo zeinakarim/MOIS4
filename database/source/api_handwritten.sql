@@ -118,7 +118,7 @@ end $$;
 
 -- ================= write (public customer website) =================
 create or replace function api_public_sync(p_payload jsonb) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare v_out jsonb := '{}'::jsonb; v_coll text; v_item jsonb; v_keep jsonb; v_old text; v_res jsonb;
+declare v_out jsonb := '{}'::jsonb; v_coll text; v_item jsonb; v_keep jsonb; v_old text; v_res jsonb; v_price numeric;
 begin
   if p_payload ? 'deletes' and p_payload->'deletes' <> '{}'::jsonb then raise exception 'FORBIDDEN: The website cannot delete data.' using errcode = '42501'; end if;
   for v_coll in select jsonb_object_keys(coalesce(p_payload->'upserts', '{}'::jsonb)) loop
@@ -149,6 +149,16 @@ begin
                  where pr.event_date::text = v_item->>'eventDate' and pr.stage not in ('rejected', 'cancelled', 'lost')
                    and lower(trim(coalesce(bk.address, ''))) = lower(trim(v_item->'booking'->>'address'))) then
               raise exception 'CONFLICT: That venue is already booked for this date. Please choose another date or venue.' using errcode = '23505';
+            end if;
+            -- the website price must match the theme's rates x the event-type multiplier
+            if v_item->'booking' ? 'quotedPrice' and v_item->'booking'->>'quotedPrice' is not null then
+              select round((coalesce((v_item->>'guestCount')::numeric, 0) * coalesce(t.price_per_seat, 0)
+                          + coalesce((v_item->>'perimeterMetres')::numeric, 0) * coalesce(t.price_per_metre, 0))
+                          * coalesce((select (value->'eventFactors'->>(v_item->'booking'->>'eventType'))::numeric from app_settings where key = 'pricing'), 1))
+                into v_price from themes t where t.id = v_item->>'themeId';
+              if v_price is null or abs(v_price - (v_item->'booking'->>'quotedPrice')::numeric) > 1 then
+                raise exception 'BAD_REQUEST: The price does not match our current rates. Please refresh the page and try again.' using errcode = '22023';
+              end if;
             end if;
           else
             if not exists (select 1 from bookings where parent_id = v_item->>'id') then raise exception 'FORBIDDEN: The website can only update its own bookings.' using errcode = '42501'; end if;
