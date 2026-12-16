@@ -2523,7 +2523,7 @@ function pkgMatches(p, f, q) {
 function cpExplore(active) {
   const pl = planOf(), sv = saved();
   const past = pastShowcase(6);
-  const pastHtml = `<div class="pkgs">${past.map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><h3>${h(Q.catLabel(p.categoryId))}${th.name ? ' · ' + h(th.name) : ''}</h3><p class="mute small">${p.guestCount} guests · ${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`;
+  const pastHtml = `<div class="pkgs">${past.map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><h3>${th.name ? h(th.name) + ' · ' : ''}${h(Q.catLabel(p.categoryId))}</h3></div></div>`; }).join('')}</div>`;
   const types = `<div class="ptypes">${PORTAL_TYPES.map(([id, l]) => `<button type="button" class="ptype ${pl.type === id ? 'on' : ''}" data-cp="ptype" data-v="${id}"><b>${l}</b></button>`).join('')}</div>`;
   const form = pl.type ? `<div class="cpcard"><p class="ey">2 · Your ${h(typeLabel(pl.type).toLowerCase())}</p><form id="plF" class="pform" onsubmit="return false">
       <label class="f"><span>Number of guests</span><input type="number" id="plG" min="1" max="5000" value="${h(pl.guests)}"></label>
