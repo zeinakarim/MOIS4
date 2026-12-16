@@ -1157,9 +1157,9 @@ function notify(rolesTo, text, pid) { DB.notifications.push({ id: uid('n'), to: 
 function myNotes() { return DB.notifications.filter(n => n.to.some(r => hasRole(r)) && !n.readBy.includes(ME.id)).sort((a, b) => b.at - a.at); }
 function ensurePicking(p) {
   if (p.pickingList) return p.pickingList;
-  const th = Q.theme(p.themeId); if (!th) return null;
+  const th = Q.theme(p.themeId); if (!th && !canPrepPicking(p)) return null;
   p.pickingList = { status: 'draft', preparedBy: [], authorisedBy: '', authorisedAt: null, changes: [],
-    lines: th.requirements.map(r => ({ itemId: r.itemId, basis: r.basis, perUnit: r.qty, computedQty: computeQty(r, p), adjustQty: 0, adjustReason: '', authorisedQty: null, issuedQty: 0, returnedQty: 0 })) };
+    lines: (th ? th.requirements : []).map(r => ({ itemId: r.itemId, basis: r.basis, perUnit: r.qty, computedQty: computeQty(r, p), adjustQty: 0, adjustReason: '', authorisedQty: null, issuedQty: 0, returnedQty: 0 })) };
   return p.pickingList;
 }
 function recomputePicking(p) { const pl = p.pickingList; if (!pl || pl.status !== 'draft') return; pl.lines.forEach(l => { l.computedQty = computeQty({ basis: l.basis, qty: l.perUnit }, p); }); }
@@ -1548,21 +1548,33 @@ ACT.unwaive = d => { const p = Q.proj(d.pid); p.siteVisitWaived = null; saveDB()
 function canPrepPicking(p) { return hasRole('admin') || hasRole('designer') || hasRole('operations'); }
 function tabPicking(p) {
   const th = Q.theme(p.themeId);
-  if (!p.pickingList && !th) return empty('No theme chosen', 'Pick a Lookbook theme on the event details; its requirements become the picking list.');
+  if (!p.pickingList && !th && !canPrepPicking(p)) return empty('No theme chosen', 'Pick a Lookbook theme on the event details; its requirements become the picking list.');
   const pl = p.pickingList || ensurePicking(p);
   const draft = pl.status === 'draft', prep = canPrepPicking(p) && draft;
   const chg = pl.changes || [];
   const canChange = !draft && (hasRole('keeper') || hasRole('designer') || hasRole('admin') || hasRole('operations') || (isEM() && p.eventManagerId === ME.id));
+  const fromTheme = id => !!(th && th.requirements.some(r => r.itemId === id));
   const rows = pl.lines.map((l, i) => { const it = Q.item(l.itemId); const need = Q.need(l, pl); const av = Q.availableFor(l.itemId, p.eventDate, p.id);
-    return `<tr><td><b>${h(it ? it.name : l.itemId)}</b><div class="tiny mute">${h(it ? it.location : '')}</div></td><td>${h(l.basis)}${l.basis !== 'fixed' ? ' × ' + l.perUnit : ''}</td><td class="num">${l.computedQty}</td>
+    return `<tr><td><b>${h(it ? it.name : l.itemId)}</b>${prep && !fromTheme(l.itemId) ? ` <button class="btn sm" data-act="pickDel" data-pid="${p.id}" data-i="${i}" title="Remove this extra item">✕</button>` : ''}<div class="tiny mute">${h(it ? it.location : '')}${fromTheme(l.itemId) ? '' : ' · extra item booked by the designer'}</div></td><td>${h(l.basis)}${l.basis !== 'fixed' ? ' × ' + l.perUnit : ''}</td><td class="num">${l.computedQty}</td>
       <td class="num">${prep ? `<input type="number" style="width:76px;padding:5px" data-adj="${i}" value="${l.adjustQty || 0}">` : (l.adjustQty ? (l.adjustQty > 0 ? '+' : '') + l.adjustQty : '—')}</td><td>${prep ? `<input type="text" style="padding:5px" data-adjr="${i}" value="${h(l.adjustReason || '')}" placeholder="Reason if adjusted">` : h(l.adjustReason || '')}</td>
       <td class="num"><b>${draft ? need : l.authorisedQty}</b></td><td class="num">${l.issuedQty || 0}</td><td class="num">${l.returnedQty || 0}</td><td class="num"><span class="chip ${av < need - (l.issuedQty || 0) ? 'c-bad' : 'c-ok'}">${Math.max(0, av)}</span></td></tr>`; }).join('');
   return `<div class="banner ${draft ? 'warn' : 'ok'}">${draft ? `<b>Draft</b> — computed from the <b>${h(th ? th.name : '')}</b> theme × this event’s counts. Adjust with a reason; the list is authorised when the Founder approves the event.` : `<b>Authorised</b> by ${h(pl.authorisedBy)} on ${fmtDateTime(pl.authorisedAt)} — locked. Changes go through <b>Request change</b> and the Operations Manager.`}</div>
     <div class="panel"><div class="toolbar"><span class="grow small mute">${p.guestCount} guests · ${p.chairCount} chairs · ${p.tableCount} tables · ${p.perimeterMetres} m perimeter. “Available” is free stock on ${fmtDate(p.eventDate)} after other events and repairs.</span>
       ${prep ? `<button class="btn sm" data-act="pickRecalc" data-pid="${p.id}">Recompute from theme</button><button class="btn sm b1" data-act="pickSave" data-pid="${p.id}">Save adjustments</button>` : ''}${canChange ? `<button class="btn sm" data-act="pickChange" data-pid="${p.id}">${t('Request change')}</button>` : ''}</div>
+    ${prep ? `<div class="panel"><h3>Book from the warehouse</h3><p class="small mute">Add an item that is not in the theme. You can only book what is free on ${fmtDate(p.eventDate)}.</p>
+      <div class="row3"><label class="f"><span>Item</span><select id="pbItem">${DB.inventory.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(i => !pl.lines.some(l => l.itemId === i.id)).map(i => `<option value="${h(i.id)}">${h(i.name)} — ${Math.max(0, Q.availableFor(i.id, p.eventDate, p.id))} free</option>`).join('')}</select></label>
+      <label class="f"><span>Quantity</span><input type="number" id="pbQty" min="1" value="1"></label><label class="f"><span>Why is it needed?</span><input type="text" id="pbWhy" placeholder="e.g. extra lanterns for the entrance"></label></div>
+      <button class="btn sm b1" data-act="pickAdd" data-pid="${p.id}">Book item</button></div>` : ''}
     <div class="tscroll"><table><thead><tr><th>${t('Item')}</th><th>Basis</th><th class="num">Computed</th><th class="num">Adjust</th><th>Reason</th><th class="num">${t('Authorised')}</th><th class="num">${t('Issued')}</th><th class="num">${t('Returned')}</th><th class="num">${t('Available')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
     ${chg.length ? `<div class="panel"><h3>Change log</h3>${chg.map(c => `<div class="ln"><span><b>${h(Q.item(c.itemId).name)} ${c.delta > 0 ? '+' : ''}${c.delta}</b> — ${h(c.reason)} · requested by ${h(c.by)}</span><span>${c.status === 'pending' ? (hasRole('operations') || hasRole('admin') ? `<button class="btn sm" data-act="chgDecide" data-pid="${p.id}" data-id="${c.id}" data-ok="0">Decline</button> <button class="btn sm b1" data-act="chgDecide" data-pid="${p.id}" data-id="${c.id}" data-ok="1">Approve</button>` : '<span class="chip c-gold">Waiting for Operations</span>') : `<span class="chip ${c.status === 'approved' ? 'c-ok' : 'c-bad'}">${cap(c.status)} by ${h(c.decidedBy)}</span>`}</span></div>`).join('')}</div>` : ''}`;
 }
+ACT.pickAdd = d => { const p = Q.proj(d.pid); const pl = p.pickingList; if (!pl || pl.status !== 'draft') return;
+  const id = ($('#pbItem') || {}).value, qty = Math.floor(+($('#pbQty') || {}).value), why = (($('#pbWhy') || {}).value || '').trim(); const it = Q.item(id);
+  if (!it) { toast('Choose an item.'); return; } if (!(qty >= 1)) { toast('Enter a quantity of at least 1.'); return; } if (!why) { toast('Say why the item is needed.'); return; }
+  const free = Math.max(0, Q.availableFor(id, p.eventDate, p.id)); if (qty > free) { toast(`Only ${free} of ${it.name} ${free === 1 ? 'is' : 'are'} free on ${fmtDate(p.eventDate)}.`); return; }
+  pl.lines.push({ itemId: id, basis: 'fixed', perUnit: qty, computedQty: qty, adjustQty: 0, adjustReason: why, authorisedQty: null, issuedQty: 0, returnedQty: 0 });
+  if (!pl.preparedBy.includes(ME.name)) pl.preparedBy.push(ME.name); saveDB(); router(); toast(`${qty} × ${it.name} booked for this event.`); };
+ACT.pickDel = d => { const p = Q.proj(d.pid); const pl = p.pickingList; if (!pl || pl.status !== 'draft') return; const l = pl.lines[+d.i]; if (!l) return; pl.lines.splice(+d.i, 1); saveDB(); router(); toast('Item removed from the picking list.'); };
 ACT.pickRecalc = d => { const p = Q.proj(d.pid); recomputePicking(p); saveDB(); router(); toast('Recomputed from the theme and the event counts.'); };
 ACT.pickSave = d => { const p = Q.proj(d.pid); const pl = p.pickingList; let bad = false;
   $$('[data-adj]').forEach(inp => { const l = pl.lines[+inp.dataset.adj]; l.adjustQty = +inp.value || 0; l.adjustReason = $(`[data-adjr="${inp.dataset.adj}"]`).value.trim(); if (l.adjustQty && !l.adjustReason) bad = true; });
@@ -1866,13 +1878,13 @@ function stdModal(s) {
 function pickOf(d) { const p = Q.proj(d.projectId); return p && p.pickingList && p.pickingList.status !== 'draft' ? p.pickingList : null; }
 function remainingToIssue(d) { const pl = pickOf(d); if (!pl) return 0; return pl.lines.reduce((s, l) => s + Math.max(0, (l.authorisedQty || 0) - (l.issuedQty || 0)), 0); }
 VIEWS.warehouse = () => {
-  const ed = canEdit('warehouse'); const sw = VS.whSwitch, f = VS.whFilter; const q = (VS.whQ || '').toLowerCase();
+  const ed = canEdit('warehouse'); const designerHint = !ed && hasRole('designer'); const sw = VS.whSwitch, f = VS.whFilter; const q = (VS.whQ || '').toLowerCase();
   let list = DB.inventory.filter(i => sw === 'all' || i.warehouse === sw);
   const counts = { all: list.length, low: list.filter(i => Q.availableNow(i) <= Q.lowLevel(i)).length, repair: list.filter(i => i.needsRepair > 0).length, reusable: list.filter(i => i.type === 'reusable').length, nonreusable: list.filter(i => i.type !== 'reusable').length };
   list = list.filter(i => f === 'all' || (f === 'low' && Q.availableNow(i) <= Q.lowLevel(i)) || (f === 'repair' && i.needsRepair > 0) || (f === 'reusable' && i.type === 'reusable') || (f === 'nonreusable' && i.type !== 'reusable'));
   if (q) list = list.filter(i => (i.name + ' ' + i.code + ' ' + i.location).toLowerCase().includes(q));
   const money_ = canMoney() || hasRole('keeper');
-  return `<div class="seg">${[['all', 'All warehouses'], ['large', 'Large Warehouse'], ['small', 'Small Items']].map(x => `<button class="${sw === x[0] ? 'on' : ''}" data-act="whSw" data-v="${x[0]}">${t(x[1])}</button>`).join('')}</div>
+  return `${designerHint ? '<div class="banner ok"><b>Booking stock:</b> open an event → <b>Picking list</b> → <b>Book from the warehouse</b>. This screen shows what is free; the warehouse keeper keeps the counts.</div>' : ''}<div class="seg">${[['all', 'All warehouses'], ['large', 'Large Warehouse'], ['small', 'Small Items']].map(x => `<button class="${sw === x[0] ? 'on' : ''}" data-act="whSw" data-v="${x[0]}">${t(x[1])}</button>`).join('')}</div>
     <div class="toolbar"><div class="chips" style="margin:0">${[['all', 'All'], ['low', 'Low stock'], ['repair', 'Needs repair'], ['reusable', 'Reusable'], ['nonreusable', 'Non-reusable']].map(x => `<button class="fchip ${f === x[0] ? 'on' : ''}" data-act="whF" data-v="${x[0]}">${t(x[1])}<i>${counts[x[0]]}</i></button>`).join('')}</div><span class="grow"></span>
       <input type="text" id="whQ" placeholder="Filter items…" value="${h(VS.whQ || '')}" style="width:180px">${ed ? '<button class="btn sm" data-act="whImport">Import Excel</button><button class="btn sm" data-act="whExport">Export Excel</button><button class="btn sm b1" data-act="newItem">+ New item</button>' : ''}</div>
     <div class="panel"><div class="tscroll"><table><thead><tr><th>${t('Item')}</th><th>Code</th><th>Location</th><th class="num">${t('Total')}</th><th class="num">${t('Reserved')}</th><th class="num">Out now</th><th class="num">${t('Needs repair')}</th><th class="num">${t('Available')}</th>${money_ ? '<th class="num">Unit cost</th>' : ''}<th>${t('Condition')}</th></tr></thead><tbody>${list.map(i => { const av = Q.availableNow(i);
