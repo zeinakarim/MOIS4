@@ -2522,8 +2522,8 @@ function pkgMatches(p, f, q) {
 }
 function cpExplore(active) {
   const pl = planOf(), sv = saved();
-  const past = DB.projects.filter(p => p.stage === 'closed').slice(-30);
-  const pastHtml = `<div class="pkgs">${past.reverse().map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><span class="tag">${h(th.name)}</span><h3>${h(Q.catLabel(p.categoryId))} for ${p.guestCount}</h3><p class="mute small">${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`;
+  const past = pastShowcase(6);
+  const pastHtml = `<div class="pkgs">${past.map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><h3>${h(Q.catLabel(p.categoryId))}${th.name ? ' · ' + h(th.name) : ''}</h3><p class="mute small">${p.guestCount} guests · ${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`;
   const types = `<div class="ptypes">${PORTAL_TYPES.map(([id, l]) => `<button type="button" class="ptype ${pl.type === id ? 'on' : ''}" data-cp="ptype" data-v="${id}"><b>${l}</b></button>`).join('')}</div>`;
   const form = pl.type ? `<div class="cpcard"><p class="ey">2 · Your ${h(typeLabel(pl.type).toLowerCase())}</p><form id="plF" class="pform" onsubmit="return false">
       <label class="f"><span>Number of guests</span><input type="number" id="plG" min="1" max="5000" value="${h(pl.guests)}"></label>
@@ -2535,6 +2535,13 @@ function cpExplore(active) {
     ${PS.tab === 'past' ? pastHtml : `<div class="cpcard"><p class="ey">1 · What are you celebrating?</p>${types}</div>${form}
     ${pl.type ? `<div class="toolbar" style="margin:22px 0 12px"><h2 class="serif" style="font-size:30px;margin:0">3 · Choose a theme</h2><span class="grow"></span><span class="mute small" id="thSum"></span></div><div class="pkgs" id="thRes">${themeCards()}</div>`
       : `<p class="mute" style="margin-top:18px">Pick an event type to see prices.</p>`}`}`, { wide: true });
+}
+/* a short, varied showcase: newest first, no theme repeated until every theme has been shown */
+function pastShowcase(n) {
+  const all = DB.projects.filter(p => p.stage === 'closed').sort((a, b) => (b.eventDate || '').localeCompare(a.eventDate || ''));
+  const byTheme = {}; all.forEach(p => (byTheme[p.themeId || '-'] = byTheme[p.themeId || '-'] || []).push(p));
+  const out = [], qs = Object.values(byTheme); while (out.length < n && qs.some(q => q.length)) qs.forEach(q => { if (q.length && out.length < n) out.push(q.shift()); });
+  return out;
 }
 function themeCards() {
   const pl = planOf(), sv = saved(), bud = +pl.budget || 0;
