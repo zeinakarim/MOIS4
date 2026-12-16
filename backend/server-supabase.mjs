@@ -26,6 +26,7 @@ http.createServer(async (req, res) => {
       const r = await handleApi(new Request(url, { method: req.method, headers: req.headers, body }), rpc);
       res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); return;
     }
+    if (/^\/photos\/[a-z0-9_]+\.jpg$/.test(url.pathname)) { const f = path.join(here, '..', 'frontend', 'photos', url.pathname.slice(8)); if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=86400' }); res.end(fs.readFileSync(f)); } else { res.writeHead(302, { location: 'https://tables-erp.lovable.app' + url.pathname }); res.end(); } return; }
     if (url.pathname === '/' || url.pathname === '/tables-erp.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' });
       res.end(fs.readFileSync(APP)); return;

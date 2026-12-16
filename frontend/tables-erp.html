@@ -1743,7 +1743,7 @@ ACT.qOpen = d => { VS.projTab[d.pid] = 'quotes'; VS.from = 'quotations'; go('#/p
 VIEWS.lookbook = () => {
   const ed = canEdit('lookbook');
   return `<div class="toolbar"><span class="grow mute small">Themes are the starting point for every event — each one carries the stock it needs, so picking lists are computed, not typed.</span>${ed ? '<button class="btn b1" data-act="newTheme">+ New theme</button>' : ''}</div>
-    <div class="lgrid">${DB.themes.map(th => `<div class="lcard" data-act="row" data-href="#/theme/${th.id}"><div class="cv" style="${th.cover ? `background-image:url(${th.cover})` : `background:linear-gradient(150deg,${th.c1},${th.c2})`}"></div><div class="t"><b class="serif" style="font-size:19px">${h(th.name)}</b><div class="small mute">${h(th.subtitle)}</div><div class="tiny mute" style="margin-top:4px">${th.requirements.length} stock lines · ${th.photos.length} photos · used ${DB.projects.filter(p => p.themeId === th.id).length}×</div></div></div>`).join('')}</div>`;
+    <div class="lgrid">${DB.themes.map(th => `<div class="lcard" data-act="row" data-href="#/theme/${th.id}"><div class="cv" style="${thBg(th, 150)}"></div><div class="t"><b class="serif" style="font-size:19px">${h(th.name)}</b><div class="small mute">${h(th.subtitle)}</div><div class="tiny mute" style="margin-top:4px">${th.requirements.length} stock lines · ${th.photos.length} photos · used ${DB.projects.filter(p => p.themeId === th.id).length}×</div></div></div>`).join('')}</div>`;
 };
 ACT.newTheme = () => themeModal();
 VIEWS.theme = id => {
@@ -1775,7 +1775,7 @@ VIEWS.design = () => {
   const ed = canEdit('design');
   return `<div class="toolbar"><span class="grow"></span>${ed ? '<button class="btn b1" data-act="newBoard">+ New design board</button>' : ''}</div>
     <div class="lgrid">${DB.designs.map(d => { const p = Q.proj(d.projectId); const th = p && Q.theme(p.themeId);
-      return `<div class="lcard" data-act="row" data-href="#/designboard/${d.id}"><div class="cv" style="aspect-ratio:16/10;${d.images[0] ? `background-image:url(${d.images[0]})` : `background:linear-gradient(150deg,${th ? th.c1 : '#efe8dd'},${th ? th.c2 : '#c9b38f'})`}"></div><div class="t"><b>${h(d.title)}</b><div class="small mute">${h(p ? p.title : 'General')}</div><span class="chip c-gold" style="margin-top:6px">${cap(d.status)}</span></div></div>`; }).join('')}</div>`;
+      return `<div class="lcard" data-act="row" data-href="#/designboard/${d.id}"><div class="cv" style="aspect-ratio:16/10;${d.images[0] ? `background-image:url(${d.images[0]})` : thBg(th, 150)}"></div><div class="t"><b>${h(d.title)}</b><div class="small mute">${h(p ? p.title : 'General')}</div><span class="chip c-gold" style="margin-top:6px">${cap(d.status)}</span></div></div>`; }).join('')}</div>`;
 };
 ACT.newBoard = () => boardModal();
 VIEWS.designboard = id => {
@@ -2442,7 +2442,12 @@ function psSave() { LS.set(LS_PORTAL, JSON.stringify(PS)); }
 function saved() { try { return JSON.parse(LS.get(LS_SAVED) || '["pkg_gh"]'); } catch (e) { return []; } }
 function pkgOf(id) { return DB.packages.find(p => p.id === id); }
 function designer() { return DB.users.find(u => u.username === 'nour') || DB.users.find(u => u.roles.includes('designer')); }
-function grad(p) { return `background:linear-gradient(140deg,${p.c1},${p.c2})`; }
+const PHOTOS = ['pk1','pk2','pk3','pkg_og','pkg_ib','pkg_br','pkg_ls','pkg_gh','pkg_lm','pkg_ca','pkg_sf','pkg_cn','pkg_cg','pkg_rb','t5'];
+const THEME_PHOTO = { t1: 'pk1', t2: 'pkg_og', t3: 'pk3', t4: 'pkg_cn', t5: 't5' };
+function photoUrl(id) { return PHOTOS.includes(id) ? `photos/${id}.jpg` : ''; }
+function bgPhoto(u, c1, c2, deg) { return `background:${u ? `url(${u}) center/cover no-repeat,` : ''}linear-gradient(${deg || 140}deg,${c1},${c2})`; }
+function thBg(th, deg) { return th ? bgPhoto(th.cover || photoUrl(THEME_PHOTO[th.id]), th.c1, th.c2, deg) : bgPhoto('', '#efe8dd', '#c9b38f', deg); }
+function grad(p) { return bgPhoto(p && !p.custom ? photoUrl(p.id) : '', p.c1, p.c2); }
 function pHash() { return (location.hash || '').replace(/^#\/c\/?/, '').split('/').map(decodeURIComponent); }
 function cgo(h_) { location.hash = '#/c/' + h_; }
 const dLong = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -2511,7 +2516,7 @@ function cpExplore(active) {
     <div><div class="cpbar"><div class="seg" style="margin:0"><button class="${PS.tab !== 'past' ? 'on' : ''}" data-cp="tab" data-v="packages">Packages</button><button class="${PS.tab === 'past' ? 'on' : ''}" data-cp="tab" data-v="past">Past events</button></div>
       ${chipsActive.map(c => `<button class="fc" data-cp="unf" data-k="${c[0]}" data-v="${h(c[1])}">${h(c[2])} ✕</button>`).join('')}<span class="grow"></span><span class="mute">${PS.tab === 'past' ? past.length + ' events' : list.length + (list.length === 1 ? ' package' : ' packages')}</span>
       <select id="cpsort" style="width:auto"><option value="pop">Sort: Most popular</option><option value="low" ${PS.sort === 'low' ? 'selected' : ''}>Price: low to high</option><option value="high" ${PS.sort === 'high' ? 'selected' : ''}>Price: high to low</option></select></div>
-    ${PS.tab === 'past' ? `<div class="pkgs">${past.reverse().map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="background:linear-gradient(140deg,${th.c1},${th.c2})"></div><div class="pkb"><span class="tag">${h(th.name)}</span><h3>${h(Q.catLabel(p.categoryId))} for ${p.guestCount}</h3><p class="mute small">${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`
+    ${PS.tab === 'past' ? `<div class="pkgs">${past.reverse().map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><span class="tag">${h(th.name)}</span><h3>${h(Q.catLabel(p.categoryId))} for ${p.guestCount}</h3><p class="mute small">${h(p.venueName)} · ${new Date(p.eventDate + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p></div></div>`; }).join('')}</div>`
       : list.length ? `${list.length === 1 && list[0].custom ? `<div class="cpalert" style="background:var(--goldbg);border-color:var(--goldbd)"><b class="ex" style="background:var(--gold)">i</b><div><b>No ready-made package in this budget.</b><p class="mute">Large or unusual events are designed from scratch — book a custom event and your designer prepares a quotation.</p></div></div>` : ''}<div class="pkgs">${list.map(p => p.custom ? customCard(p) : `<div class="pkc"><div class="pkimg" style="${grad(p)}">${p.badge ? `<span class="badge">${h(p.badge)}</span>` : ''}<button class="heart ${sv.includes(p.id) ? 'on' : ''}" data-cp="heart" data-v="${p.id}" aria-label="Save">${sv.includes(p.id) ? '♥' : '♡'}</button></div>
         <div class="pkb"><span class="tag ${p.style === 'Garden' ? 'g' : ''}">${h(p.style)}</span><h3>${h(p.name)}</h3><p class="mute small">${h(PORTAL_TYPES.find(x => x[0] === p.eventType)[1])} · ${h(p.space)} · Up to ${p.maxGuests} guests</p>
         <div class="pkf"><span><b>${money(p.fromPrice)}</b> <span class="mute small">from</span></span><button class="btn b1" data-cp="pick" data-v="${p.id}">Check dates</button></div></div></div>`).join('')}</div>` : empty('No packages match', 'Try clearing a filter.')}</div></div>`, { wide: true });
