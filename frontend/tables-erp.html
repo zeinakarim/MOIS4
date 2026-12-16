@@ -426,7 +426,7 @@ const ACCESS = {
   design: { admin: 'VE', designer: 'VE' },
   production: { admin: 'VE', operations: 'VE', designer: 'V' },
   resources: { admin: 'VE', finance: 'V', operations: 'VE', event_manager: 'V' },
-  warehouse: { admin: 'VE', designer: 'V', keeper: 'VE' },
+  warehouse: { admin: 'VE', keeper: 'VE' },
   checkout: { admin: 'VE', operations: 'V', keeper: 'VE' },
   logistics: { admin: 'V', operations: 'V', event_manager: 'VE' },
   finance: { admin: 'VE', finance: 'VE' },
@@ -1551,6 +1551,11 @@ ACT.visitRec = d => { const p = Q.proj(d.pid), v = p.venueVisit || {};
 ACT.waive = d => { const p = Q.proj(d.pid); promptDlg('Waive the venue visit', 'Reason', (r, n) => { if (!n) return; p.siteVisitWaived = { reason: r, byName: n, at: Date.now() }; post(n, ME.roles[0], `Venue visit waived for "${p.title}": ${r}`); saveDB(); router(); toast('Waiver logged.'); }, { name: true }); };
 ACT.unwaive = d => { const p = Q.proj(d.pid); p.siteVisitWaived = null; saveDB(); router(); };
 
+/* Items on an event's picking list that will be low in stock on its date (left free after this event ≤ reorder level). */
+function lowForEvent(p) { const pl = p.pickingList; if (!pl) return [];
+  return pl.lines.map(l => { const it = Q.item(l.itemId); if (!it) return null; const left = Q.availableFor(l.itemId, p.eventDate, p.id) - Q.need(l, pl); return left <= Q.lowLevel(it) ? { it, left } : null; }).filter(Boolean); }
+function lowNote(p) { const low = lowForEvent(p); if (!low.length) return '';
+  return `<div class="banner warn"><b>Low stock on ${fmtDate(p.eventDate)}:</b> ${low.map(x => `${h(x.it.name)} (${x.left < 0 ? `${-x.left} short` : `${x.left} left free`})`).join(' · ')}. Tell the warehouse keeper or pick another item.</div>`; }
 function canPrepPicking(p) { return hasRole('admin') || hasRole('designer') || hasRole('operations'); }
 function tabPicking(p) {
   const th = Q.theme(p.themeId);
@@ -1567,8 +1572,8 @@ function tabPicking(p) {
   return `<div class="banner ${draft ? 'warn' : 'ok'}">${draft ? `<b>Draft</b> — computed from the <b>${h(th ? th.name : '')}</b> theme × this event’s counts. Adjust with a reason; the list is authorised when the Founder approves the event.` : `<b>Authorised</b> by ${h(pl.authorisedBy)} on ${fmtDateTime(pl.authorisedAt)} — locked. Changes go through <b>Request change</b> and the Operations Manager.`}</div>
     <div class="panel"><div class="toolbar"><span class="grow small mute">${p.guestCount} guests · ${p.chairCount} chairs · ${p.tableCount} tables · ${p.perimeterMetres} m perimeter. “Available” is free stock on ${fmtDate(p.eventDate)} after other events and repairs.</span>
       ${prep ? `<button class="btn sm" data-act="pickRecalc" data-pid="${p.id}">Recompute from theme</button><button class="btn sm b1" data-act="pickSave" data-pid="${p.id}">Save adjustments</button>` : ''}${canChange ? `<button class="btn sm" data-act="pickChange" data-pid="${p.id}">${t('Request change')}</button>` : ''}</div>
-    ${prep ? `<div class="panel"><h3>Book from the warehouse</h3><p class="small mute">Add an item that is not in the theme. You can only book what is free on ${fmtDate(p.eventDate)}.</p>
-      <div class="row3"><label class="f"><span>Item</span><select id="pbItem">${DB.inventory.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(i => !pl.lines.some(l => l.itemId === i.id)).map(i => `<option value="${h(i.id)}">${h(i.name)} — ${Math.max(0, Q.availableFor(i.id, p.eventDate, p.id))} free</option>`).join('')}</select></label>
+    ${prep ? lowNote(p) : ''}${prep ? `<div class="panel"><h3>Book from the warehouse</h3><p class="small mute">Add an item that is not in the theme. You can only book what is free on ${fmtDate(p.eventDate)}.</p>
+      <div class="row3"><label class="f"><span>Item</span><select id="pbItem">${DB.inventory.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(i => !pl.lines.some(l => l.itemId === i.id)).map(i => `<option value="${h(i.id)}">${(() => { const fr = Math.max(0, Q.availableFor(i.id, p.eventDate, p.id)); return `${h(i.name)} — ${fr} free${fr <= Q.lowLevel(i) ? ' · low stock' : ''}`; })()}</option>`).join('')}</select></label>
       <label class="f"><span>Quantity</span><input type="number" id="pbQty" min="1" value="1"></label><label class="f"><span>Why is it needed?</span><input type="text" id="pbWhy" placeholder="e.g. extra lanterns for the entrance"></label></div>
       <button class="btn sm b1" data-act="pickAdd" data-pid="${p.id}">Book item</button></div>` : ''}
     <div class="tscroll"><table><thead><tr><th>${t('Item')}</th><th>Basis</th><th class="num">Computed</th><th class="num">Adjust</th><th>Reason</th><th class="num">${t('Authorised')}</th><th class="num">${t('Issued')}</th><th class="num">${t('Returned')}</th><th class="num">${t('Available')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -1579,7 +1584,7 @@ ACT.pickAdd = d => { const p = Q.proj(d.pid); const pl = p.pickingList; if (!pl 
   if (!it) { toast('Choose an item.'); return; } if (!(qty >= 1)) { toast('Enter a quantity of at least 1.'); return; } if (!why) { toast('Say why the item is needed.'); return; }
   const free = Math.max(0, Q.availableFor(id, p.eventDate, p.id)); if (qty > free) { toast(`Only ${free} of ${it.name} ${free === 1 ? 'is' : 'are'} free on ${fmtDate(p.eventDate)}.`); return; }
   pl.lines.push({ itemId: id, basis: 'fixed', perUnit: qty, computedQty: qty, adjustQty: 0, adjustReason: why, authorisedQty: null, issuedQty: 0, returnedQty: 0 });
-  if (!pl.preparedBy.includes(ME.name)) pl.preparedBy.push(ME.name); saveDB(); router(); toast(`${qty} × ${it.name} booked for this event.`); };
+  if (!pl.preparedBy.includes(ME.name)) pl.preparedBy.push(ME.name); saveDB(); router(); const left = free - qty; toast(left <= Q.lowLevel(it) ? `${qty} × ${it.name} booked. Low stock: only ${left} left free on ${fmtDate(p.eventDate)}.` : `${qty} × ${it.name} booked for this event.`); };
 ACT.pickDel = d => { const p = Q.proj(d.pid); const pl = p.pickingList; if (!pl || pl.status !== 'draft') return; const l = pl.lines[+d.i]; if (!l) return; pl.lines.splice(+d.i, 1); saveDB(); router(); toast('Item removed from the picking list.'); };
 ACT.pickRecalc = d => { const p = Q.proj(d.pid); recomputePicking(p); saveDB(); router(); toast('Recomputed from the theme and the event counts.'); };
 ACT.pickSave = d => { const p = Q.proj(d.pid); const pl = p.pickingList; let bad = false;
@@ -1884,7 +1889,7 @@ function stdModal(s) {
 function pickOf(d) { const p = Q.proj(d.projectId); return p && p.pickingList && p.pickingList.status !== 'draft' ? p.pickingList : null; }
 function remainingToIssue(d) { const pl = pickOf(d); if (!pl) return 0; return pl.lines.reduce((s, l) => s + Math.max(0, (l.authorisedQty || 0) - (l.issuedQty || 0)), 0); }
 VIEWS.warehouse = () => {
-  const ed = canEdit('warehouse'); const designerHint = !ed && hasRole('designer'); const sw = VS.whSwitch, f = VS.whFilter; const q = (VS.whQ || '').toLowerCase();
+  const ed = canEdit('warehouse'); const designerHint = false; const sw = VS.whSwitch, f = VS.whFilter; const q = (VS.whQ || '').toLowerCase();
   let list = DB.inventory.filter(i => sw === 'all' || i.warehouse === sw);
   const counts = { all: list.length, low: list.filter(i => Q.availableNow(i) <= Q.lowLevel(i)).length, repair: list.filter(i => i.needsRepair > 0).length, reusable: list.filter(i => i.type === 'reusable').length, nonreusable: list.filter(i => i.type !== 'reusable').length };
   list = list.filter(i => f === 'all' || (f === 'low' && Q.availableNow(i) <= Q.lowLevel(i)) || (f === 'repair' && i.needsRepair > 0) || (f === 'reusable' && i.type === 'reusable') || (f === 'nonreusable' && i.type !== 'reusable'));
@@ -2417,11 +2422,13 @@ function vDesigner(compact) {
   const reqs = DB.productionRequests.filter(r => r.requestedBy === ME.name);
   const listP = card('Picking lists to prepare', lists.length ? lists.map(p => `<div class="ln"><span><a href="#/project/${p.id}" data-act="pickTab" data-pid="${p.id}"><b>${h(p.title)}</b></a> · ${fmtDate(p.eventDate)} · ${h((Q.theme(p.themeId) || {}).name || 'No theme')}</span><span class="chip c-gold">Draft</span></div>`).join('') : empty('Nothing to prepare'));
   if (compact) return listP;
+  const lowP = lists.map(p => ({ p, low: lowForEvent(p) })).filter(x => x.low.length);
+  const lowC = card('Low stock for my events', lowP.length ? lowP.map(x => `<div class="ln"><span><a href="#/project/${x.p.id}" data-act="pickTab" data-pid="${x.p.id}"><b>${h(x.p.title)}</b></a> · ${fmtDate(x.p.eventDate)}<div class="tiny mute">${x.low.map(y => `${h(y.it.name)}: ${y.left < 0 ? `${-y.left} short` : `${y.left} left free`}`).join(' · ')}</div></span><span class="chip c-bad">Low</span></div>`).join('') : empty('Nothing low', 'Items on your picking lists have enough free stock.'));
   const meet = card('My client meetings', mineB.length ? mineB.map(p => { const b = p.booking, m = b.meeting; const d = new Date(m.date + 'T00:00:00');
     return `<div class="mtg click" data-act="bkOpen" data-pid="${p.id}"><div class="dbx"><small>${d.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase()}</small><b>${d.getDate()}</b></div><div><b>${h(Q.cust(p.customerId).name)}</b> · ${h((DB.packages.find(x => x.id === b.packageId) || {}).name || p.title)}<div class="small mute">${m.status === 'done' ? '✓ Meeting done' : `${d.toLocaleDateString('en-GB', { weekday: 'long' })}, ${t12(m.time)} · ${m.mode === 'online' ? 'Online video call' : 'In person, studio'}`}${b.siteVisit ? ' · site visit ' + (b.siteVisit.status === 'confirmed' ? 'confirmed' : 'proposed') : ''}</div></div></div>`; }).join('') : empty('No client meetings', 'Website bookings assigned to you show here.'), '<a href="#/pipeline">Pipeline →</a>');
   return `<div class="tiles">${kpi('Design boards open', boards.filter(d => d.status !== 'approved').length, '', '', '#/design')}${kpi('Client meetings', mineB.filter(p => p.booking.meeting.status !== 'done').length, 'from website bookings', '', '#/dashboard')}${kpi('Picking lists to prepare', lists.length, 'drafts from the Lookbook', '', '#/events')}${kpi('My production requests', reqs.length, reqs.filter(r => r.status === 'pending').length + ' pending', '', '#/production')}</div>
     <div class="grid2">${meet}${card('Design boards by status', donut(st.map((s, i) => ({ label: cap(s), value: boards.filter(d => d.status === s).length, color: scol[i], href: '#/design' })), { sub: 'boards' }), '<a href="#/design">Design →</a>')}</div>
-    <div class="grid2">${listP}${teamBoard()}</div>`;
+    <div class="grid2">${listP}${lowC}</div>${teamBoard()}`;
 }
 ACT.bkOpen = d => { VS.projTab[d.pid] = 'booking'; go('#/project/' + d.pid); };
 function vKeeper() {
