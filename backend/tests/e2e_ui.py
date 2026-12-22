@@ -11,11 +11,11 @@ from playwright.sync_api import sync_playwright
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8787').rstrip('/')
 APP = BASE + '/tables-erp.html'
-USERS = [('admin', 'admin123'), ('finance', 'finance123'), ('operations', 'ops123'), ('eventmanager', 'event123'),
+USERS = [('admin', 'admin123'), ('raghda', 'raghda123'), ('shereen', 'shereen123'), ('aliaa', 'aliaa123'), ('eventmanager', 'event123'),
          ('eventmanager2', 'event123'), ('designer', 'designer123'), ('keeper', 'keeper123'),
          ('warehouse', 'warehouse123'), ('nour', 'nour123')]
 ROUTES = ['dashboard', 'pipeline', 'approvals', 'events', 'lookbook', 'customers', 'quotations', 'design', 'production',
-          'resources', 'warehouse', 'checkout', 'logistics', 'finance', 'payroll', 'analytics', 'archive', 'settings']
+          'resources', 'warehouse', 'checkout', 'logistics', 'finance', 'payroll', 'analytics', 'archive', 'settings', 'leads', 'calendar']
 BAD_TEXT = re.compile(r'\bundefined\b|\bNaN\b|\[object Object\]')
 
 problems = []
@@ -65,7 +65,8 @@ def run():
         # the public site only receives what it needs (no staff data), and its pages still work
         pub = page.evaluate("fetch('/api/bootstrap',{cache:'no-store'}).then(r=>r.json())")
         if pub.get('employees') or pub.get('expenses') or pub.get('suppliers') or pub.get('payslips'): problems.append('[public] staff data is visible without signing in')
-        if len(pub.get('customers', [])) > 3: problems.append('[public] too many customers visible without signing in')
+        web = {x.get('customerId') for x in pub.get('projects', []) if x.get('booking')}
+        if any(c.get('id') not in web for c in pub.get('customers', [])): problems.append('[public] a customer without a website booking is visible without signing in')
         pages = ['#/c', '#/c/packages', '#/c/how', '#/c/past', '#/c/bookings']
         th = (pub.get('themes') or [{}])[0].get('id')
         if th: pages += ['#/c/date/' + th, '#/c/details']

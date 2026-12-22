@@ -99,6 +99,8 @@ begin
       v_changes := v_changes || jsonb_build_object('project', v_item->>'id', 'from', v_old, 'to', v_new);
       if not ('admin' = any(v_roles)
               or (v_old is not null and 'finance' = any(v_roles) and v_new = 'quotation')
+              or (v_old = 'fee' and 'finance' = any(v_roles) and v_new = 'designer_meeting')
+              or ('leads' = any(v_roles) and ((v_old = 'new_lead' and v_new in ('kickoff', 'rejected')) or (v_old = 'kickoff' and v_new in ('fee', 'rejected'))))
               or (v_old is not null and 'designer' = any(v_roles) and v_can_approve and v_new in ('approved', 'rejected', 'quotation'))) then
         raise exception 'FORBIDDEN: Your role cannot move "%" to %.', coalesce(v_title, v_item->>'title'), v_new using errcode = '42501';
       end if;
@@ -132,9 +134,8 @@ begin
           if v_coll = 'notifications' and exists (select 1 from notifications where id = v_item->>'id') then continue; end if;
           v_keep := v_keep || v_item;
         when 'payments' then
-          if exists (select 1 from payments where id = v_item->>'id') or v_item->>'kind' <> 'deposit' then continue; end if;
-          if not exists (select 1 from bookings where parent_id = v_item->>'projectId') then continue; end if;
-          v_keep := v_keep || v_item;
+          -- payments are made by InstaPay or bank transfer and recorded by finance; the website never records one
+          continue;
         when 'ratings' then
           if exists (select 1 from ratings where id = v_item->>'id' or project_id = v_item->>'projectId') then continue; end if;
           if not exists (select 1 from projects where id = v_item->>'projectId' and stage = 'closed') then continue; end if;

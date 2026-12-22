@@ -20,7 +20,7 @@ check('seed loads', (await call('select api_load_seed($1) r', [seed])).ok);
 check('seed cannot be loaded twice', !(await call('select api_load_seed($1) r', [seed])).ok);
 
 // ---- logins
-const PW = { admin: 'admin123', finance: 'finance123', operations: 'ops123', eventmanager: 'event123', eventmanager2: 'event123', designer: 'designer123', keeper: 'keeper123', warehouse: 'warehouse123', nour: 'nour123' };
+const PW = { admin: 'admin123', raghda: 'raghda123', shereen: 'shereen123', aliaa: 'aliaa123', eventmanager: 'event123', eventmanager2: 'event123', designer: 'designer123', keeper: 'keeper123', warehouse: 'warehouse123', nour: 'nour123' };
 const tok = {};
 for (const [u, p] of Object.entries(PW)) { const r = await call('select api_login($1,$2) r', [u, p]); allowed('login ' + u, r); if (r.ok) tok[u] = r.v.token; }
 const badLogin = (name, r) => check(name, r.ok && r.v && r.v.error && r.v.status === 401 && !r.v.token, JSON.stringify(r));
@@ -40,19 +40,20 @@ for (const k of ['users', 'customers', 'projects', 'quotations', 'payments', 'ex
 check('bootstrap never exposes password hashes', !JSON.stringify(boot).includes('$2a$') && !JSON.stringify(boot).includes('password_hash'));
 denied('unknown collection', await call("select api_collection_for('nope', $1) r", [tok.admin]), 'NOT_FOUND');
 denied('collection needs a sign-in', await call("select api_collection_for('customers', null) r"), 'SIGNED_OUT');
-denied('audit log needs an admin', await call('select api_log_for(10, $1) r', [tok.finance]), 'FORBIDDEN');
+denied('audit log needs an admin', await call('select api_log_for(10, $1) r', [tok.raghda]), 'FORBIDDEN');
 check('old token-less functions give nothing away', !(await call("select api_collection('customers') r")).ok && !(await call('select api_log_recent(10) r')).ok && (await call('select api_bootstrap() r')).v.public === true);
 denied('audit log needs a sign-in', await call('select api_log_for(10, null) r'), 'FORBIDDEN');
 allowed('admin can read the audit log', await call('select api_log_for(10, $1) r', [tok.admin]));
 // ---- what an anonymous visitor (the public website) can read
 const pub = (await call('select api_bootstrap() r')).v;
 check('public view hides staff data', ['employees', 'payslips', 'expenses', 'suppliers', 'inventory', 'stockMovements', 'dispatches', 'notifications', 'messages'].every(k => pub[k].length === 0));
-check('public view shows only website customers', pub.customers.length === 1 && pub.customers[0].id === 'c_salma', String(pub.customers.length));
-check('public view shows only website payments/quotations', pub.payments.every(p => p.projectId === 'p17') && pub.quotations.every(q => q.projectId === 'p17'));
+const webIds = seed.projects.filter(p => p.booking).map(p => p.id), webCust = seed.projects.filter(p => p.booking).map(p => p.customerId);
+check('public view shows only website customers', pub.customers.length === new Set(webCust).size && pub.customers.every(c => webCust.includes(c.id)), String(pub.customers.length));
+check('public view shows only website payments/quotations', pub.payments.every(p => webIds.includes(p.projectId)) && pub.quotations.every(q => webIds.includes(q.projectId)));
 check('public view still lists all projects for date availability', pub.projects.length === seed.projects.length);
-check('public view strips open projects to id/date/stage', pub.projects.filter(p => p.id !== 'p17' && p.stage !== 'closed').every(p => Object.keys(p).sort().join() === 'eventDate,id,stage'));
+check('public view strips open projects to id/date/stage', pub.projects.filter(p => !webIds.includes(p.id) && p.stage !== 'closed').every(p => Object.keys(p).sort().join() === 'eventDate,id,stage'));
 check('public view gives closed events only showcase fields', pub.projects.filter(p => p.stage === 'closed').every(p => Object.keys(p).sort().join() === 'categoryId,eventDate,guestCount,id,stage,themeId,venueName'));
-check('public view hides budgets, notes and customer links', !pub.projects.some(p => p.id !== 'p17' && ('budget' in p || 'notes' in p || 'customerId' in p)));
+check('public view hides budgets, notes and customer links', !pub.projects.some(p => !webIds.includes(p.id) && ('budget' in p || 'notes' in p || 'customerId' in p)));
 check('public view keeps packages, themes, config', pub.packages.length === seed.packages.length && pub.themes.length === seed.themes.length && !!pub.config && !!pub.pricing);
 check('public view has no password hashes', !JSON.stringify(pub).includes('$2a$') && !JSON.stringify(pub).includes('password_hash'));
 check('a signed-in staff member gets everything', boot.customers.length === seed.customers.length && boot.expenses.length === seed.expenses.length);
@@ -63,17 +64,37 @@ allowed('keeper may update a project (picking list)', await call('select api_syn
 denied('keeper cannot move a pipeline stage', await call('select api_sync($1,$2) r', [tok.keeper, { upserts: { projects: [{ ...p1, stage: 'won' }] } }]), 'FORBIDDEN');
 denied('keeper cannot edit quotations', await call('select api_sync($1,$2) r', [tok.keeper, { upserts: { quotations: [seed.quotations[0]] } }]), 'FORBIDDEN');
 denied('keeper cannot edit payments', await call('select api_sync($1,$2) r', [tok.keeper, { upserts: { payments: [seed.payments[0]] } }]), 'FORBIDDEN');
-denied('finance cannot change company settings', await call('select api_sync($1,$2) r', [tok.finance, { config: { ...seed.config, depositPercent: 50 } }]), 'Only an admin');
-denied('finance cannot delete projects', await call('select api_sync($1,$2) r', [tok.finance, { deletes: { projects: ['p1'] } }]), 'FORBIDDEN');
+denied('finance cannot change company settings', await call('select api_sync($1,$2) r', [tok.raghda, { config: { ...seed.config, depositPercent: 60 } }]), 'Only an admin');
+denied('finance cannot delete projects', await call('select api_sync($1,$2) r', [tok.raghda, { deletes: { projects: ['p1'] } }]), 'FORBIDDEN');
 denied('event manager cannot edit expenses', await call('select api_sync($1,$2) r', [tok.eventmanager, { upserts: { expenses: [seed.expenses[0]] } }]), 'FORBIDDEN');
 denied('unknown collection is refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { hackers: [{ id: 'x' }] } }]), 'FORBIDDEN');
 denied('signed-out token cannot write', await call('select api_sync($1,$2) r', ['bad', { upserts: {} }]), 'SIGNED_OUT');
-allowed('finance may record a payment', await call('select api_sync($1,$2) r', [tok.finance, { upserts: { payments: [{ id: 'payT', projectId: 'p1', kind: 'deposit', amount: 1000, dueDate: '2026-12-04', receivedAt: '2026-12-04', method: 'cash', note: 't', recordedBy: 'Rania' }] } }]));
+allowed('finance may record a payment', await call('select api_sync($1,$2) r', [tok.raghda, { upserts: { payments: [{ id: 'payT', projectId: 'p1', kind: 'deposit', amount: 1000, dueDate: '2026-12-04', receivedAt: '2026-12-04', method: 'cash', note: 't', recordedBy: 'Rania' }] } }]));
 check('payment was stored', (await call("select count(*)::int r from payments where id='payT'")).v === 1);
 allowed('admin may change company settings', await call('select api_sync($1,$2) r', [tok.admin, { config: { ...seed.config, depositPercent: 25 } }]));
 check('setting changed', (await call("select (value->>'depositPercent')::int r from app_settings where key='config'")).v === 25);
 allowed('admin moves a stage', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { projects: [{ ...p1, stage: 'won' }] } }]));
 check('stage stored', (await call("select stage r from projects where id='p1'")).v === 'won');
+
+// ---- new business flow: who may move each early stage
+const pOmar = seed.projects.find(p => p.id === 'p31'), pDina = seed.projects.find(p => p.id === 'p30'), pHana = seed.projects.find(p => p.id === 'p32');
+allowed('Aliaa (leads) sends kickoff times: New Lead → Kickoff', await call('select api_sync($1,$2) r', [tok.aliaa, { upserts: { projects: [{ ...pOmar, stage: 'kickoff' }] } }]));
+allowed('Aliaa approves after the kickoff: Kickoff → Appointment Fee', await call('select api_sync($1,$2) r', [tok.aliaa, { upserts: { projects: [{ ...pDina, stage: 'fee' }] } }]));
+denied('Aliaa cannot confirm the fee (→ Designer Meeting)', await call('select api_sync($1,$2) r', [tok.aliaa, { upserts: { projects: [{ ...pHana, stage: 'designer_meeting' }] } }]), 'FORBIDDEN');
+denied('Aliaa cannot move an event to Quotation', await call('select api_sync($1,$2) r', [tok.aliaa, { upserts: { projects: [{ ...pHana, stage: 'quotation' }] } }]), 'FORBIDDEN');
+denied('Aliaa cannot record payments', await call('select api_sync($1,$2) r', [tok.aliaa, { upserts: { payments: [{ id: 'payA', projectId: 'p32', kind: 'appointment_fee', amount: 500, dueDate: '2026-12-22', receivedAt: '2026-12-22', method: 'InstaPay' }] } }]), 'FORBIDDEN');
+allowed('finance confirms the fee: Appointment Fee → Designer Meeting', await call('select api_sync($1,$2) r', [tok.raghda, { upserts: { projects: [{ ...pHana, stage: 'designer_meeting' }] } }]));
+allowed('Aliaa rejects a lead', await call('select api_sync($1,$2) r', [tok.aliaa, { upserts: { projects: [{ ...pOmar, stage: 'rejected' }] } }]));
+denied('old stage names are refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { projects: [{ ...pOmar, stage: 'requirements' }] } }]), 'projects_stage_valid');
+const webPay = await call('select api_public_sync($1) r', [{ upserts: { payments: [{ id: 'payWeb', projectId: 'p17', kind: 'deposit', amount: 5000, dueDate: '2026-12-22', receivedAt: '2026-12-22', method: 'Card' }] } }]);
+check('the website cannot record a payment', webPay.ok && (await call("select count(*)::int r from payments where id='payWeb'")).v === 0, JSON.stringify(webPay));
+const salmaP = seed.projects.find(p => p.id === 'p17');
+allowed('a customer can pick a kickoff time / accept terms on their own booking', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salmaP, booking: { ...salmaP.booking, termsAcceptedAt: 1 } }] } }]));
+check('the customer change is stored', (await call("select (other_fields->>'termsAcceptedAt')::int r from bookings where parent_id='p17'")).v === 1);
+denied('a customer cannot move their own stage', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salmaP, stage: 'approved' }] } }]), 'FORBIDDEN');
+const lead = { ...pOmar, id: 'pWeb', code: 'TBL-2026-09990', stage: 'new_lead', eventDate: null, customerId: 'c_omar', booking: { ...pOmar.booking } };
+allowed('a new website lead with no date is accepted', await call('select api_public_sync($1) r', [{ upserts: { projects: [lead] } }]));
+denied('a new website lead cannot start past New Lead', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...lead, id: 'pWeb2', code: 'TBL-2026-09991', stage: 'fee' }] } }]), 'FORBIDDEN');
 
 // ---- atomic save: one bad record rolls the whole request back
 const bad = await call('select api_sync($1,$2) r', [tok.admin, { upserts: { projects: [{ ...p1, notes: 'SHOULD NOT SAVE' }, { ...p1, id: 'pX', code: 'TBL-X', customerId: 'nobody' }] } }]);
@@ -89,7 +110,7 @@ check('customer deleted', (await call("select count(*)::int r from customers whe
 
 // ---- public customer website
 const salma = seed.projects.find(p => p.id === 'p17');
-denied('website cannot change booking stage', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salma, stage: 'approved' }] } }]), 'Customers cannot change');
+denied('website cannot change booking stage', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...salmaP, stage: 'approved' }] } }]), 'Customers cannot change');
 denied('website cannot edit staff projects', await call('select api_public_sync($1) r', [{ upserts: { projects: [{ ...p1, notes: 'hacked' }] } }]), 'only update its own bookings');
 denied('website cannot delete', await call('select api_public_sync($1) r', [{ deletes: { customers: ['c1'] } }]), 'cannot delete');
 denied('website cannot touch expenses', await call('select api_public_sync($1) r', [{ upserts: { expenses: [seed.expenses[0]] } }]), 'cannot change expenses');
@@ -113,7 +134,7 @@ for (let i = 0; i < 5; i++) await call("select api_login('keeper','wrong') r");
 denied('6th failed attempt is throttled', await call("select api_login('keeper','wrong') r"), 'TOO_MANY');
 check('failed sign-ins are kept in the audit log', (await call("select count(*)::int r from api_log where action='login_failed'")).v >= 5);
 denied('even the right password waits while throttled', await call("select api_login('keeper','keeper123') r"), 'TOO_MANY');
-allowed('other usernames are not affected', await call("select api_login('finance','finance123') r"));
+allowed('other usernames are not affected', await call("select api_login('raghda','raghda123') r"));
 await db.exec("delete from api_log where action = 'login_failed'");
 allowed('throttle clears after the window', await call("select api_login('keeper','keeper123') r"));
 // ---- same venue, same day: refused. Same day, different venue: fine.
@@ -129,7 +150,7 @@ check('audit log records the stage change', (await call("select (detail->'stageC
 denied('negative payment amount refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { payments: [{ ...seed.payments[0], amount: -5000 }] } }]), 'payments_amount_nonnegative');
 denied('negative expense amount refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { expenses: [{ ...seed.expenses[0], amount: -1 }] } }]), 'expenses_amount_nonnegative');
 denied('invalid project stage refused', await call('select api_sync($1,$2) r', [tok.admin, { upserts: { projects: [{ ...p1, stage: 'nonsense' }] } }]), 'projects_stage_valid');
-denied('finance cannot approve an event', await call('select api_sync($1,$2) r', [tok.finance, { upserts: { projects: [{ ...seed.projects.find(p => p.stage === 'quotation'), stage: 'approved' }] } }]), 'FORBIDDEN');
+denied('finance cannot approve an event', await call('select api_sync($1,$2) r', [tok.raghda, { upserts: { projects: [{ ...seed.projects.find(p => p.stage === 'quotation'), stage: 'approved' }] } }]), 'FORBIDDEN');
 
 // ---- database browser
 const tables = (await call('select api_db_tables() r')).v;
@@ -148,7 +169,7 @@ await db.query("update sessions set expires_at = now() - interval '1 minute' whe
 denied('expired session rejected', await call('select api_me($1) r', [tok.nour]), 'SIGNED_OUT');
 
 // ---- reset
-denied('finance cannot reset', await call('select api_reset($1,$2) r', [tok.finance, seed]), 'Only an admin');
+denied('finance cannot reset', await call('select api_reset($1,$2) r', [tok.raghda, seed]), 'Only an admin');
 const rs = await call('select api_reset($1,$2) r', [tok.admin, seed]);
 check('admin can reset', rs.ok && rs.v.ok && !!rs.v.token, rs.err);
 check('reset restores stage', (await call("select stage r from projects where id='p1'")).v === seed.projects.find(p => p.id === 'p1').stage);

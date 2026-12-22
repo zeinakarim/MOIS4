@@ -13,7 +13,7 @@ Event-management ERP for an event-décor company. MOIS 4202 group project, AUC.
 
 Anything typed into the live app is saved in the PostgreSQL database below.
 
-**Demo logins** (username / password): `admin` / `admin123` sees everything. Others: `finance` / `finance123`, `operations` / `ops123`, `eventmanager` / `event123`, `eventmanager2` / `event123`, `designer` / `designer123`, `keeper` / `keeper123`, `warehouse` / `warehouse123`, `nour` / `nour123`.
+**Demo logins** (username / password): `admin` / `admin123` sees everything. Others: `aliaa` / `aliaa123` (leads and kickoff), `raghda` / `raghda123` (finance + internal operations), `shereen` / `shereen123` (external operations), `eventmanager` / `event123`, `eventmanager2` / `event123`, `designer` / `designer123`, `keeper` / `keeper123`, `warehouse` / `warehouse123`, `nour` / `nour123`.
 To restore the original data at any time: sign in as `admin`, then **Settings → Reset demo data**.
 
 ## How it fits together
@@ -38,7 +38,7 @@ backend/tests/               automated tests
 database/01_schema.sql       tables, keys, security
 database/02_api.sql          the api_* functions
 database/03_readonly_role.sql  optional read-only login
-database/04_demo_data.sql    demo data (981 rows)
+database/04_demo_data.sql    demo data
 database/seed/ , source/     demo data in JSON; generator for the SQL
 ```
 

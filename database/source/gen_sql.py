@@ -29,7 +29,7 @@ def f(path, col=None, typ=T, fk=None):
 SPEC = [
   E('users', 'users', [f('username'), f('name', 'full_name'), f('grants.pipelineEdit', 'grant_pipeline_edit', BF), f('grants.approveEvents', 'grant_approve_events', BF),
      f('grants.pipelineView', 'grant_pipeline_view', BF), f('rating', typ=N), f('eventsDone', typ=N), f('specialty')],
-    scalars=[Scalars('roles', 'user_roles', 'role', comment='Role(s) held by each user: admin, finance, operations, event_manager, designer, keeper')],
+    scalars=[Scalars('roles', 'user_roles', 'role', comment='Role(s) held by each user: admin, finance, operations, event_manager, designer, keeper, leads')],
     comment='Staff accounts. Passwords are stored only as bcrypt hashes (pgcrypto).'),
   E('customers', 'customers', [f('name'), f('primaryPhone', 'phone'), f('email'), f('address'), f('source'), f('notes'), f('contactName'), f('contactPhone')],
     comment='Customers (individuals and companies) and their on-site contact.'),
@@ -118,11 +118,11 @@ SETTINGS_KEYS = ['config', 'pricing', 'meta', 'calendarBlocks', 'repairs']
 WRITE_RULES = {
   'users': ['admin'], 'customers': ['admin'], 'suppliers': ['admin', 'operations'], 'inventory': ['admin', 'keeper'], 'themes': ['admin', 'designer'],
   'resources': ['admin', 'operations', 'event_manager'], 'standardCosts': ['admin', 'operations', 'finance'], 'packages': ['admin'],
-  'projects': ['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper'], 'quotations': ['admin', 'finance'], 'designs': ['admin', 'designer'],
+  'projects': ['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper', 'leads'], 'quotations': ['admin', 'finance'], 'designs': ['admin', 'designer'],
   'chains': ['admin', 'operations'], 'productionRequests': ['admin', 'operations', 'designer'], 'dispatches': ['admin', 'operations', 'event_manager', 'keeper', 'designer'],
   'stockMovements': ['admin', 'keeper'], 'payments': ['admin', 'finance'], 'expenses': ['admin', 'finance'], 'employees': ['admin', 'finance'], 'payslips': ['admin', 'finance'],
-  'ratings': ['admin', 'finance'], 'messages': ['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper'],
-  'notifications': ['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper'],
+  'ratings': ['admin', 'finance'], 'messages': ['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper', 'leads'],
+  'notifications': ['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper', 'leads'],
   '_settings': ['admin'],
 }
 
@@ -267,9 +267,9 @@ for tb, _ in ALL_TABLES + [('sessions', '')]:
     schema.append(f"alter table {tb} enable row level security;")
 rules = ',\n'.join(f"  ('{c}', {('null' if c == '_settings' else repr(next(e.table for e in SPEC if e.coll == c)))}, array[{', '.join(repr(r) for r in roles)}]::text[], null)" for c, roles in WRITE_RULES.items())
 schema.append(f"insert into api_write_rules (collection, table_name, roles, note) values\n{rules};")
-schema.append("update api_write_rules set note = 'Stage changes: only an admin, Finance (→ Quotation) or a designer with the Approve-events grant (→ Event Approved / Rejected / Quotation).' where collection = 'projects';")
+schema.append("update api_write_rules set note = 'Stage changes: an admin; Leads & Kickoff (New Lead → Kickoff → Appointment Fee, or Rejected); Finance (Appointment Fee → Designer Meeting, and → Quotation); a designer with the Approve-events grant (→ Event Approved / Rejected / Quotation).' where collection = 'projects';")
 schema.append("""-- Data-validity checks (the database refuses nonsense even if a client sends it)
-alter table projects add constraint projects_stage_valid check (stage in ('new_lead','lead_approved','requirements','venue_visit','quotation','approved','won','closed','rejected','lost','cancelled'));
+alter table projects add constraint projects_stage_valid check (stage in ('new_lead','kickoff','fee','designer_meeting','venue_visit','quotation','approved','won','closed','rejected','lost','cancelled'));
 alter table payments add constraint payments_amount_nonnegative check (amount is null or amount >= 0);
 alter table expenses add constraint expenses_amount_nonnegative check (amount is null or amount >= 0);""")
 schema.append("update api_write_rules set note = 'Company settings (policy and pricing).' where collection = '_settings';")

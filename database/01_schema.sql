@@ -762,7 +762,7 @@ create index on notifications (project_id);
 
 comment on table users is 'Staff accounts. Passwords are stored only as bcrypt hashes (pgcrypto).';
 
-comment on table user_roles is 'Role(s) held by each user: admin, finance, operations, event_manager, designer, keeper';
+comment on table user_roles is 'Role(s) held by each user: admin, finance, operations, event_manager, designer, keeper, leads';
 
 comment on table customers is 'Customers (individuals and companies) and their on-site contact.';
 
@@ -931,7 +931,7 @@ insert into api_write_rules (collection, table_name, roles, note) values
   ('resources', 'resources', array['admin', 'operations', 'event_manager']::text[], null),
   ('standardCosts', 'standard_costs', array['admin', 'operations', 'finance']::text[], null),
   ('packages', 'packages', array['admin']::text[], null),
-  ('projects', 'projects', array['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper']::text[], null),
+  ('projects', 'projects', array['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper', 'leads']::text[], null),
   ('quotations', 'quotations', array['admin', 'finance']::text[], null),
   ('designs', 'design_boards', array['admin', 'designer']::text[], null),
   ('chains', 'production_chains', array['admin', 'operations']::text[], null),
@@ -943,14 +943,14 @@ insert into api_write_rules (collection, table_name, roles, note) values
   ('employees', 'employees', array['admin', 'finance']::text[], null),
   ('payslips', 'payslips', array['admin', 'finance']::text[], null),
   ('ratings', 'ratings', array['admin', 'finance']::text[], null),
-  ('messages', 'team_messages', array['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper']::text[], null),
-  ('notifications', 'notifications', array['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper']::text[], null),
+  ('messages', 'team_messages', array['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper', 'leads']::text[], null),
+  ('notifications', 'notifications', array['admin', 'finance', 'operations', 'event_manager', 'designer', 'keeper', 'leads']::text[], null),
   ('_settings', null, array['admin']::text[], null);
 
-update api_write_rules set note = 'Stage changes: only an admin, Finance (→ Quotation) or a designer with the Approve-events grant (→ Event Approved / Rejected / Quotation).' where collection = 'projects';
+update api_write_rules set note = 'Stage changes: an admin; Leads & Kickoff (New Lead → Kickoff → Appointment Fee, or Rejected); Finance (Appointment Fee → Designer Meeting, and → Quotation); a designer with the Approve-events grant (→ Event Approved / Rejected / Quotation).' where collection = 'projects';
 
 -- Data-validity checks (the database refuses nonsense even if a client sends it)
-alter table projects add constraint projects_stage_valid check (stage in ('new_lead','lead_approved','requirements','venue_visit','quotation','approved','won','closed','rejected','lost','cancelled'));
+alter table projects add constraint projects_stage_valid check (stage in ('new_lead','kickoff','fee','designer_meeting','venue_visit','quotation','approved','won','closed','rejected','lost','cancelled'));
 alter table payments add constraint payments_amount_nonnegative check (amount is null or amount >= 0);
 alter table expenses add constraint expenses_amount_nonnegative check (amount is null or amount >= 0);
 

@@ -5,7 +5,7 @@ const j = async (path, opt = {}) => { const r = await fetch(BASE + '/api' + path
 const login = async (u, p) => (await j('/login', { method: 'POST', body: { username: u, password: p } })).b;
 let ok = 0, bad = [];
 const t = (n, c, x = '') => c ? ok++ : bad.push(n + ' ' + x);
-const admin = await login('admin', 'admin123'), fin = await login('finance', 'finance123'), keeper = await login('keeper', 'keeper123');
+const admin = await login('admin', 'admin123'), fin = await login('raghda', 'raghda123'), keeper = await login('keeper', 'keeper123');
 const auth = tk => ({ authorization: 'Bearer ' + tk.token });
 t('login returns token + user', !!admin.token && admin.user.username === 'admin');
 const boot = (await j('/bootstrap', { headers: auth(admin) })).b; const p1 = boot.projects.find(p => p.id === 'p1');
@@ -31,7 +31,7 @@ t('concurrent writes all stored', (await j('/bootstrap', { headers: auth(admin) 
 await j('/sync', { method: 'POST', headers: auth(admin), body: { deletes: { customers: Array.from({ length: 10 }, (_, k) => 'cLoad' + (k * 4 + 3)) }, upserts: { projects: [p1] } } });
 t('cleanup restored data', (await j('/bootstrap', { headers: auth(admin) })).b.customers.filter(c => c.id.startsWith('cLoad')).length === 0 && (await j('/bootstrap', { headers: auth(admin) })).b.projects.find(p => p.id === 'p1').notes === (p1.notes ?? ''));
 // anonymous visitors get only the public view; repeated bad passwords are throttled (HTTP 429)
-{ const pub = (await j('/bootstrap')).b; t('anonymous bootstrap hides staff data', pub.employees.length === 0 && pub.expenses.length === 0 && pub.suppliers.length === 0 && pub.customers.length <= 3);
+{ const pub = (await j('/bootstrap')).b; t('anonymous bootstrap hides staff data', pub.employees.length === 0 && pub.expenses.length === 0 && pub.suppliers.length === 0 && pub.customers.every(c => pub.projects.some(x => x.booking && x.customerId === c.id)));
   t('anonymous cannot read a collection', (await j('/collections/customers')).s === 401);
   t('anonymous cannot read the audit log', (await j('/log')).s === 403);
   let last = 0; for (let i = 0; i < 6; i++) last = (await j('/login', { method: 'POST', body: { username: 'throttle_probe', password: 'x' } })).s;
