@@ -2542,7 +2542,7 @@ function t12r(hm, mins) { const [H, M] = hm.split(':').map(Number); const e = H 
 function cpShell(active, body, opts) {
   opts = opts || {}; const me = opts.customer;
   return `<div class="cp"><header class="cph"><a class="cpb" href="#/c"><i>✦</i><b>Tables</b></a><nav>${[['home', 'Home', '#/c'], ['explore', 'Themes & prices', '#/c/explore'], ['past', 'Past events', '#/c/past'], ['how', 'How it works', '#/c/how']].map(n => `<a href="${n[2]}" class="${active === n[0] ? 'on' : ''}">${n[1]}</a>`).join('')}</nav><span class="grow"></span>
-    ${me ? `<span class="bell" aria-label="Notifications">🔔</span><span class="cpn">${h(me.name)}</span>` : `<a class="cpl" href="#/c/bookings">My bookings</a>`}<span class="cpav">${h(me ? me.name.split(' ').map(x => x[0]).slice(0, 2).join('') : 'SA')}</span></header>
+    ${me ? `<a class="bell" href="#/c/${PS.last ? 'my/' + h(PS.last) : 'bookings'}" aria-label="My booking updates" style="text-decoration:none">🔔</a><span class="cpn">${h(me.name)}</span>` : `<a class="cpl" href="#/c/bookings">My bookings</a>`}<a class="cpav" href="#/c/${PS.last ? 'my/' + h(PS.last) : 'bookings'}" title="My bookings" aria-label="My bookings" style="text-decoration:none">${me ? h(me.name.split(' ').map(x => x[0]).slice(0, 2).join('')) : '👤'}</a></header>
     ${opts.step ? cpSteps(opts.step) : ''}<main class="cpm ${opts.wide ? 'wide' : ''}">${body}</main><footer class="cpf">Tables · event styling at home · <a href="#/dashboard">Staff sign-in</a></footer></div>`;
 }
 function cpSteps(n) { return `<div class="cps">${['Event & theme', 'Pick a date', 'Event details', 'Designer meeting', 'Confirm'].map((s, i) => `${i ? `<span class="ln2 ${i < n ? 'on' : ''}"></span>` : ''}<span class="st ${i + 1 < n ? 'done' : i + 1 === n ? 'cur' : ''}"><i>${i + 1 < n ? '✓' : i + 1}</i>${s}</span>`).join('')}</div>`; }
@@ -2565,7 +2565,7 @@ function renderPortal() {
     if (!r || r === 'home') html = cpHome();
     else if (r === 'explore' || r === 'packages') html = cpExplore(r);
     else if (r === 'lead' || r === 'date' || r === 'details' || r === 'meet') { r = 'lead'; html = cpLead(); }
-    else if (r === 'done') html = cpDone(a); else if (r === 'my') html = cpMy(a, pHash()[2]); else if (r === 'past') html = cpPast(); else if (r === 'how') html = cpHow(); else if (r === 'bookings') html = cpFind();
+    else if (r === 'done') html = cpDone(a); else if (r === 'my') { if (a && projByCode(String(a).toUpperCase())) { PS.last = String(a).toUpperCase(); psSave(); } html = cpMy(a, pHash()[2]); } else if (r === 'past') html = cpPast(); else if (r === 'how') html = cpHow(); else if (r === 'bookings') html = cpFind();
     else html = cpExplore('explore');
   } catch (e) { console.error(e); html = cpShell('', empty('Something went wrong', e.message)); }
   $('#root').innerHTML = html; window.scrollTo(0, 0);
@@ -2582,8 +2582,6 @@ function pkgMatches(p, f, q) {
 }
 function cpExplore(active) {
   const pl = planOf(), sv = saved();
-  const past = pastShowcase(6);
-  const pastHtml = `<div class="pkgs">${past.map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<div class="pkc"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><h3>${th.name ? h(th.name) + ' · ' : ''}${h(Q.catLabel(p.categoryId))}</h3></div></div>`; }).join('')}</div>`;
   const types = `<div class="ptypes">${PORTAL_TYPES.map(([id, l]) => `<button type="button" class="ptype ${pl.type === id ? 'on' : ''}" data-cp="ptype" data-v="${id}"><b>${l}</b></button>`).join('')}</div>`;
   const form = pl.type ? `<div class="cpcard"><p class="ey">2 · Your ${h(typeLabel(pl.type).toLowerCase())}</p><form id="plF" class="pform" onsubmit="return false">
       <label class="f"><span>Number of guests</span><input type="number" id="plG" min="1" max="5000" value="${h(pl.guests)}"></label>
@@ -2591,10 +2589,9 @@ function cpExplore(active) {
       <label class="f"><span>Metres to decorate</span><input type="number" id="plM" min="0" max="2000" value="${h(pl.metres)}"><em class="tiny mute">Length of walls, edges and tables we style. Your designer confirms it at the site visit.</em></label>
       <label class="f"><span>Your budget (EGP)</span><input type="number" id="plB" min="0" step="500" value="${h(pl.budget)}" placeholder="e.g. 30000"></label></form></div>` : '';
   return cpShell(active === 'packages' ? 'packages' : 'explore', `<section class="cphero"><div><p class="ey">Step 1 · Plan</p><h1>Price your celebration</h1><p class="mute">Every event can be styled in any of our themes. Tell us what you're celebrating, how many guests and how much space, and see the price of each theme for your event.</p></div></section>
-    <div class="cpbar"><div class="seg" style="margin:0"><button class="${PS.tab !== 'past' ? 'on' : ''}" data-cp="tab" data-v="packages">Plan & prices</button><button class="${PS.tab === 'past' ? 'on' : ''}" data-cp="tab" data-v="past">Past events</button></div><span class="grow"></span>${PS.tab === 'past' ? `<span class="mute">${past.length} events</span>` : ''}</div>
-    ${PS.tab === 'past' ? pastHtml : `<div class="cpcard"><p class="ey">1 · What are you celebrating?</p>${types}</div>${form}
+    <div class="cpcard"><p class="ey">1 · What are you celebrating?</p>${types}</div>${form}
     ${pl.type ? `<div class="toolbar" style="margin:22px 0 12px"><h2 class="serif" style="font-size:30px;margin:0">3 · Choose a theme</h2><span class="grow"></span><span class="mute small" id="thSum"></span></div><div class="pkgs" id="thRes">${themeCards()}</div>`
-      : `<p class="mute" style="margin-top:18px">Pick an event type to see prices.</p>`}`}`, { wide: true });
+      : `<p class="mute" style="margin-top:18px">Pick an event type to see prices.</p>`}`, { wide: true });
 }
 /* a short, varied showcase: newest first, no theme repeated until every theme has been shown */
 function pastShowcase(n) {
@@ -2640,6 +2637,7 @@ document.addEventListener('click', e => {
   if (a === 'heart') { const s = saved(); LS.set(LS_SAVED, JSON.stringify(s.includes(v) ? s.filter(x => x !== v) : s.concat(v))); const r = $('#thRes'); if (r) r.innerHTML = themeCards(); else renderPortal(); }
   if (a === 'ptype') { planOf().type = v; psSave(); renderPortal(); setTimeout(() => { const g = $('#plG'); if (g) g.scrollIntoView({ block: 'center' }); }); }
   if (a === 'pickTheme') { PS.theme = v; psSave(); cgo('lead'); }
+  if (a === 'pick') { PS.theme = null; psSave(); cgo('lead'); } /* custom event: start a booking without a theme */
   if (CP_CLICK[a]) CP_CLICK[a](b, v);
 });
 const CP_CLICK = {};
@@ -2779,7 +2777,18 @@ function cpFind(msg) {
     <form id="fbF" class="toolbar"><input type="text" id="fbI" placeholder="TBL-2026-04817" value="${h(PS.last || '')}" style="flex:1"><button class="btn b1">Open</button></form><p class="small mute">Demo: try <a href="#/c/my/TBL-2026-04817">TBL-2026-04817</a> (Salma) or <a href="#/c/my/TBL-2026-04814">TBL-2026-04814</a> (Dina).</p></div>`);
 }
 CP_AFTER.bookings = CP_AFTER.done = () => { const f = $('#fbF'); if (f) f.onsubmit = e => { e.preventDefault(); const v = val('fbI').toUpperCase(); if (projByCode(v)) cgo('my/' + v); else { $('#root').innerHTML = cpFind('We couldn’t find ' + v + '.'); CP_AFTER.bookings(); } }; };
-function cpPast() { PS.tab = 'past'; return cpExplore('explore').replace('class="on">Explore', '>Explore').replace('>Past events</a>', ' class="on">Past events</a>'); }
+function cpPast() {
+  const past = pastShowcase(12);
+  return cpShell('past', `<section class="cphero"><div><p class="ey">Our work</p><h1>Past events</h1><p class="mute">Celebrations we styled recently. Tap one to see the photos and book the same theme.</p></div></section>
+    <div class="pkgs">${past.map(p => { const th = Q.theme(p.themeId) || { c1: '#eee', c2: '#ccc', name: '' }; return `<button type="button" class="pkc click" data-cp="pastOpen" data-v="${p.id}" style="text-align:left;font:inherit;color:inherit;cursor:pointer"><div class="pkimg" style="${th.id ? thBg(th) : grad(th)}"></div><div class="pkb"><h3>${th.name ? h(th.name) + ' · ' : ''}${h(Q.catLabel(p.categoryId))}</h3><p class="mute small">${p.guestCount ? p.guestCount + ' guests · ' : ''}${p.eventDate ? mLabel(p.eventDate.slice(0, 7)) : ''}</p><span class="btn sm">See photos</span></div></button>`; }).join('')}</div>`, { wide: true });
+}
+CP_CLICK.pastOpen = (b, v) => {
+  const p = Q.proj(v); if (!p) return; const th = Q.theme(p.themeId);
+  const pics = th && th.photos && th.photos.length ? th.photos : [];
+  modal({ title: (th ? th.name + ' · ' : '') + Q.catLabel(p.categoryId), wide: true,
+    body: `${pics.length ? `<div class="gal">${pics.map(s => `<div class="ph"><img src="${s}" alt=""></div>`).join('')}</div>` : '<p class="mute">Photos coming soon.</p>'}<p class="mute small" style="margin-top:10px">${p.guestCount ? p.guestCount + ' guests' : ''}${p.eventDate ? ' · ' + mLabel(p.eventDate.slice(0, 7)) : ''}</p>`,
+    buttons: [{ label: 'Close' }].concat(th ? [{ label: 'Book this theme', cls: 'b1', onClick: c => { c(); PS.theme = th.id; psSave(); cgo('lead'); } }] : []) });
+};
 function cpHow() {
   return cpShell('how', `<div class="cpcard" style="max-width:900px;margin:20px auto"><p class="ey">How it works</p><h1 class="serif" style="font-size:44px">From idea to your celebration</h1>${howSteps()}<a class="btn b1 big" href="#/c/lead">Start a booking</a></div>`);
 }
